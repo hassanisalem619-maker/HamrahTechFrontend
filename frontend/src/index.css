@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'Manrope', system-ui, sans-serif;
+    font-size: 14px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 14.5px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      font-size: 15px;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    html {
+      font-size: 15.5px;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    html {
+      font-size: 16px;
+    }
+  }
+
+  html[dir="rtl"] {
+    font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+}
+
+/* Light & Dark Theme Colors (Light default) */
+:root {
+  --bg-main: #F8F9FF;
+  --bg-alt: #EBF1F5;
+  --bg-card: #FFFFFF;
+  --bg-container: #E1E9F0;
+  --border-color: #D1DBE5;
+  --text-heading: #0B1F3A;
+  --text-body: #44474E;
+  --accent-color: #00BFA5;
+  --accent-bright: #00F5D4;
+  --primary-btn: #0B1F3A;
+  --primary-btn-text: #FFFFFF;
+}
+
+.dark {
+  --bg-main: #0B1F3A;
+  --bg-alt: #0D2645;
+  --bg-card: #0B1F3A;
+  --bg-container: #102B4D;
+  --border-color: #1A365D;
+  --text-heading: #F3F4F6;
+  --text-body: #9CA3AF;
+  --accent-color: #00F5D4;
+  --accent-bright: #00F5D4;
+  --primary-btn: #00F5D4;
+  --primary-btn-text: #0B1F3A;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.3);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}
+
+/* Continuous Infinite Marquee Ticker Animations */
+@keyframes marquee-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 30s linear infinite;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marquee-right 30s linear infinite;
+}
+
+.animate-marquee-left:hover,
+.animate-marquee-right:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-up {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes marquee-down {
+  0% {
+    transform: translateY(-50%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.animate-marquee-up {
+  animation: marquee-up 24s linear infinite;
+}
+
+.animate-marquee-down {
+  animation: marquee-down 24s linear infinite;
+}
+
+.animate-marquee-up:hover,
+.animate-marquee-down:hover {
+  animation-play-state: paused;
+}
