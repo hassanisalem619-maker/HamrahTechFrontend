@@ -17,6 +17,7 @@ import {
   Search,
   Settings,
   Sun,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
@@ -39,6 +40,7 @@ import teamImage from '../assets/images/team_meeting.jpg';
 import designImage from '../assets/images/design_sketch.jpg';
 
 type AdminSection = 'overview' | 'content' | 'media' | 'settings';
+type MediaFilter = 'all' | 'uploaded' | 'Team' | 'Projects';
 type PageDrafts = Record<AdminPageId, { title: string; description: string; imageUrl: string }>;
 
 const pageIds: AdminPageId[] = ['home', 'about', 'services', 'gallery', 'faqs'];
@@ -125,8 +127,11 @@ const copy = {
     imageOnly: 'Please choose an image file.',
     fileTooLarge: 'Choose an image smaller than 256 KB.',
     uploadFailed: 'The image could not be read. Please try another file.',
-    uploaded: 'Uploaded this session',
+    uploaded: 'Uploaded',
     allMedia: 'All media',
+    searchMedia: 'Search images...',
+    noMedia: 'No images match your search.',
+    removeMedia: 'Remove uploaded image',
     team: 'Team',
     projects: 'Projects',
     settingsTitle: 'Workspace settings',
@@ -192,8 +197,11 @@ const copy = {
     imageOnly: 'لطفاً یک فایل تصویری انتخاب کنید.',
     fileTooLarge: 'حجم تصویر باید کمتر از ۲۵۶ کیلوبایت باشد.',
     uploadFailed: 'خواندن تصویر ناموفق بود. لطفاً تصویر دیگری انتخاب کنید.',
-    uploaded: 'بارگذاری‌شده در این نشست',
+    uploaded: 'بارگذاری‌شده',
     allMedia: 'همه رسانه‌ها',
+    searchMedia: 'جستجوی تصویرها...',
+    noMedia: 'تصویری با این جستجو پیدا نشد.',
+    removeMedia: 'حذف تصویر بارگذاری‌شده',
     team: 'تیم',
     projects: 'پروژه‌ها',
     settingsTitle: 'تنظیمات محیط کار',
@@ -259,8 +267,11 @@ const copy = {
     imageOnly: 'مهرباني وکړئ د انځور فایل وټاکئ.',
     fileTooLarge: 'د انځور اندازه باید له ۲۵۶ KB څخه کمه وي.',
     uploadFailed: 'د انځور لوستل ناکام شول. بل انځور وازمویئ.',
-    uploaded: 'په همدې ناسته کې پورته شوی',
+    uploaded: 'پورته شوی',
     allMedia: 'ټولې رسنۍ',
+    searchMedia: 'انځورونه ولټوئ...',
+    noMedia: 'د لټون له مخې انځور ونه موندل شو.',
+    removeMedia: 'پورته شوی انځور لرې کړئ',
     team: 'ډله',
     projects: 'پروژې',
     settingsTitle: 'د کاري ځای امستنې',
@@ -328,14 +339,30 @@ export const AdminView: React.FC = () => {
   const [activePage, setActivePage] = useState<AdminPageId>('home');
   const [drafts, setDrafts] = useState<PageDrafts>(loadDrafts);
   const [uploadedImages, setUploadedImages] = useState<AdminMediaItem[]>(readAdminMedia);
+  const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
+  const [mediaSearch, setMediaSearch] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [hasPendingChanges, setHasPendingChanges] = useState(false);
+  const [pendingPageIds, setPendingPageIds] = useState<Set<AdminPageId>>(() => new Set());
   const [feedback, setFeedback] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const t = copy[adminLanguage];
   const isRtl = adminLanguage !== 'en';
   const selectedDraft = drafts[activePage];
+  const availableMedia = [
+    ...uploadedImages.map((item) => ({ ...item, category: 'uploaded' as const })),
+    ...mediaLibrary.map((item) => ({ ...item, category: item.category as 'Team' | 'Projects' })),
+  ];
+  const filteredMedia = availableMedia.filter((item) => {
+    const matchesCategory = mediaFilter === 'all' || item.category === mediaFilter;
+    const matchesSearch = item.name.toLowerCase().includes(mediaSearch.trim().toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
+  const markPagePending = (pageId: AdminPageId = activePage) => {
+    setPendingPageIds((current) => new Set(current).add(pageId));
+    setSaved(false);
+  };
 
   const navigation: Array<{ id: AdminSection; label: string; icon: React.ReactNode }> = [
     { id: 'overview', label: t.overview, icon: <LayoutDashboard size={18} /> },
@@ -348,19 +375,32 @@ export const AdminView: React.FC = () => {
     try {
       const stored = window.localStorage.getItem(ADMIN_LOCAL_STORAGE.pageDrafts);
       const savedPageIds: AdminPageId[] = [];
+      let existingDrafts: Record<string, unknown> = {};
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
-        if (typeof parsed === 'object' && parsed !== null && Array.isArray((parsed as Record<string, unknown>).savedPageIds)) {
-          for (const id of (parsed as { savedPageIds: unknown[] }).savedPageIds) {
+        if (typeof parsed !== 'object' || parsed === null || !isPageDrafts(parsed)) {
+          throw new Error('Stored admin drafts have an invalid format.');
+        }
+        existingDrafts = parsed as Record<string, unknown>;
+        if (Array.isArray(existingDrafts.savedPageIds)) {
+          for (const id of existingDrafts.savedPageIds) {
             const pageId = pageIds.find((candidate) => candidate === id);
             if (pageId) savedPageIds.push(pageId);
           }
         }
       }
       const pagesToSave = Array.from(new Set([...savedPageIds, activePage]));
-      window.localStorage.setItem(ADMIN_LOCAL_STORAGE.pageDrafts, JSON.stringify({ ...drafts, savedPageIds: pagesToSave }));
+      window.localStorage.setItem(ADMIN_LOCAL_STORAGE.pageDrafts, JSON.stringify({
+        ...existingDrafts,
+        [activePage]: drafts[activePage],
+        savedPageIds: pagesToSave,
+      }));
       setSaved(true);
-      setHasPendingChanges(false);
+      setPendingPageIds((current) => {
+        const remaining = new Set(current);
+        remaining.delete(activePage);
+        return remaining;
+      });
       setFeedback('');
     } catch (error) {
       console.error('Unable to save admin drafts to browser storage.', error);
@@ -402,11 +442,11 @@ export const AdminView: React.FC = () => {
       try {
         writeAdminMedia(updatedImages);
         setUploadedImages(updatedImages);
-        setHasPendingChanges(true);
         setDrafts((current) => ({
           ...current,
           [activePage]: { ...current[activePage], imageUrl: newImage.url },
         }));
+        markPagePending();
         setFeedback('');
       } catch (error) {
         console.error('Unable to save uploaded admin media.', error);
@@ -415,6 +455,28 @@ export const AdminView: React.FC = () => {
     };
     reader.onerror = () => setFeedback(t.uploadFailed);
     reader.readAsDataURL(file);
+  };
+
+  const handleRemoveUploadedImage = (image: AdminMediaItem) => {
+    const updatedImages = uploadedImages.filter((item) => item.id !== image.id);
+    try {
+      writeAdminMedia(updatedImages);
+      setUploadedImages(updatedImages);
+      const affectedPages = pageIds.filter((pageId) => drafts[pageId].imageUrl === image.url);
+      if (affectedPages.length > 0) {
+        setDrafts((current) => pageIds.reduce<PageDrafts>((updated, pageId) => {
+          const draft = current[pageId];
+          updated[pageId] = draft.imageUrl === image.url ? { ...draft, imageUrl: '' } : draft;
+          return updated;
+        }, { ...current }));
+        setPendingPageIds((current) => new Set([...current, ...affectedPages]));
+        setSaved(false);
+      }
+      setFeedback('');
+    } catch (error) {
+      console.error('Unable to remove uploaded admin media.', error);
+      setFeedback(t.uploadFailed);
+    }
   };
 
   const openSection = (section: AdminSection) => {
@@ -492,8 +554,11 @@ export const AdminView: React.FC = () => {
               <div className="hidden max-w-48 items-center gap-2 truncate rounded-full bg-[#E8F8F5] px-3 py-2 text-xs font-bold text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB] sm:flex">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${isDevelopmentPreview ? 'bg-amber-400' : 'bg-[#00BFA5]'}`} />{isDevelopmentPreview ? t.localPreview : user?.email}
               </div>
-              <button className="hidden rounded-xl p-2.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5 sm:block" aria-label={t.search}><Search size={18} /></button>
-              <button className="relative rounded-xl p-2.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5" aria-label={t.notifications}><Bell size={18} /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#00BFA5]" /></button>
+              <button onClick={() => openSection('media')} className="hidden rounded-xl p-2.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5 sm:block" aria-label={t.search}><Search size={18} /></button>
+              <button onClick={() => openSection(pendingPageIds.size > 0 ? 'content' : 'settings')} className="relative rounded-xl p-2.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5" aria-label={t.notifications}>
+                <Bell size={18} />
+                {(pendingPageIds.size > 0 || !isDevelopmentPreview) && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-amber-400" />}
+              </button>
               <span className="mx-0.5 h-8 w-px bg-slate-200 dark:bg-white/10" />
               <select aria-label={t.language} value={adminLanguage} onChange={(event) => setAdminLanguage(event.target.value as Language)} className="max-w-[88px] rounded-xl border-0 bg-transparent py-2 text-xs font-extrabold outline-none dark:text-white sm:max-w-none">
                 <option value="prs">دری</option>
@@ -528,7 +593,7 @@ export const AdminView: React.FC = () => {
                   {[
                     { label: t.pages, value: String(pageIds.length).padStart(2, '0'), note: t.localPreview, icon: <FileText size={19} />, color: 'bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' },
                     { label: t.assets, value: String(mediaLibrary.length + uploadedImages.length).padStart(2, '0'), note: t.allMedia, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
-                    { label: t.edits, value: hasPendingChanges ? '01' : '00', note: t.content, icon: <FileText size={19} />, color: 'bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300' },
+                    { label: t.edits, value: String(pendingPageIds.size).padStart(2, '0'), note: t.content, icon: <FileText size={19} />, color: 'bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300' },
                   ].map((stat) => (
                     <div key={stat.label} className="rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A]">
                       <div className="flex items-center justify-between"><span className={`grid h-10 w-10 place-items-center rounded-xl ${stat.color}`}>{stat.icon}</span><span className="text-[10px] font-bold text-slate-400">{stat.note}</span></div>
@@ -587,8 +652,8 @@ export const AdminView: React.FC = () => {
 
                     <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
                       <div className="space-y-5">
-                        <label className={`block ${directionClass}`}><span className="mb-2 block text-xs font-extrabold">{t.heading}</span><input value={selectedDraft.title} onChange={(event) => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], title: event.target.value } })); setSaved(false); setHasPendingChanges(true); }} className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#00BFA5] focus:ring-4 focus:ring-[#00BFA5]/10 dark:border-white/10 dark:bg-[#102B4D]" /></label>
-                        <label className={`block ${directionClass}`}><span className="mb-2 block text-xs font-extrabold">{t.description}</span><textarea rows={4} value={selectedDraft.description} onChange={(event) => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], description: event.target.value } })); setSaved(false); setHasPendingChanges(true); }} className="w-full resize-y rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm leading-6 outline-none transition focus:border-[#00BFA5] focus:ring-4 focus:ring-[#00BFA5]/10 dark:border-white/10 dark:bg-[#102B4D]" /></label>
+                        <label className={`block ${directionClass}`}><span className="mb-2 block text-xs font-extrabold">{t.heading}</span><input value={selectedDraft.title} onChange={(event) => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], title: event.target.value } })); markPagePending(); }} className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#00BFA5] focus:ring-4 focus:ring-[#00BFA5]/10 dark:border-white/10 dark:bg-[#102B4D]" /></label>
+                        <label className={`block ${directionClass}`}><span className="mb-2 block text-xs font-extrabold">{t.description}</span><textarea rows={4} value={selectedDraft.description} onChange={(event) => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], description: event.target.value } })); markPagePending(); }} className="w-full resize-y rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm leading-6 outline-none transition focus:border-[#00BFA5] focus:ring-4 focus:ring-[#00BFA5]/10 dark:border-white/10 dark:bg-[#102B4D]" /></label>
                         <div className="rounded-xl border border-dashed border-[#C9D6E1] bg-[#F8FAFC] p-4 dark:border-white/15 dark:bg-white/[0.03]">
                           <div className={`flex items-center justify-between gap-3 ${directionClass}`}><div><p className="text-xs font-extrabold">{t.featuredImage}</p><p className="mt-1 text-[10px] text-slate-400">{t.chooseImage}</p></div><button onClick={() => openSection('media')} className="rounded-lg border border-[#DDE5ED] bg-white px-3 py-2 text-[10px] font-extrabold dark:border-white/10 dark:bg-white/5">{t.media}</button></div>
                         </div>
@@ -601,7 +666,7 @@ export const AdminView: React.FC = () => {
                           {selectedDraft.imageUrl && <div className="p-3 text-[10px] font-semibold text-slate-400">{mediaLibrary.find((image) => image.url === selectedDraft.imageUrl)?.name ?? uploadedImages.find((image) => image.url === selectedDraft.imageUrl)?.name ?? t.uploaded}</div>}
                         </div>
                         <div className="grid grid-cols-3 gap-2">
-                          {mediaLibrary.slice(0, 3).map((image) => <button key={image.url} onClick={() => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], imageUrl: image.url } })); setSaved(false); setHasPendingChanges(true); }} className={`overflow-hidden rounded-xl border-2 transition ${selectedDraft.imageUrl === image.url ? 'border-[#00BFA5]' : 'border-transparent'}`}><img src={image.url} alt={image.name} className="h-16 w-full object-cover" /></button>)}
+                          {mediaLibrary.slice(0, 3).map((image) => <button key={image.url} onClick={() => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], imageUrl: image.url } })); markPagePending(); }} className={`overflow-hidden rounded-xl border-2 transition ${selectedDraft.imageUrl === image.url ? 'border-[#00BFA5]' : 'border-transparent'}`}><img src={image.url} alt={image.name} className="h-16 w-full object-cover" /></button>)}
                         </div>
                       </div>
                     </div>
@@ -619,19 +684,43 @@ export const AdminView: React.FC = () => {
                   <button onClick={() => fileInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] px-5 py-3 text-xs font-extrabold text-white transition hover:bg-[#123258] dark:bg-[#00BFA5] dark:text-[#0B1F3A]"><Upload size={16} />{t.upload}</button>
                   <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
                 </div>
-                <div className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7ECF2] bg-white p-4 dark:border-white/10 dark:bg-[#0B1F3A] ${directionClass}`}>
-                  <div className="flex flex-wrap gap-2"><span className="rounded-full bg-[#E8F8F5] px-3 py-2 text-[10px] font-extrabold text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]">{t.allMedia} · {mediaLibrary.length + uploadedImages.length}</span><span className="rounded-full bg-[#F4F6F9] px-3 py-2 text-[10px] font-bold text-slate-500 dark:bg-white/5 dark:text-slate-300">{t.team}</span><span className="rounded-full bg-[#F4F6F9] px-3 py-2 text-[10px] font-bold text-slate-500 dark:bg-white/5 dark:text-slate-300">{t.projects}</span></div>
+                <div className={`flex flex-col gap-4 rounded-2xl border border-[#E7ECF2] bg-white p-4 dark:border-white/10 dark:bg-[#0B1F3A] ${directionClass}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap gap-2">
+                      {([
+                        { id: 'all', label: t.allMedia },
+                        { id: 'uploaded', label: t.uploaded },
+                        { id: 'Team', label: t.team },
+                        { id: 'Projects', label: t.projects },
+                      ] as const).map((filter) => (
+                        <button key={filter.id} onClick={() => setMediaFilter(filter.id)} className={`rounded-full px-3 py-2 text-[10px] font-extrabold transition ${mediaFilter === filter.id ? 'bg-[#E8F8F5] text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' : 'bg-[#F4F6F9] text-slate-500 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10'}`}>
+                          {filter.label} · {availableMedia.filter((item) => filter.id === 'all' || item.category === filter.id).length}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="relative block w-full sm:max-w-xs">
+                      <Search size={15} className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-400 ${isRtl ? 'right-3' : 'left-3'}`} />
+                      <input type="search" value={mediaSearch} onChange={(event) => setMediaSearch(event.target.value)} placeholder={t.searchMedia} className={`w-full rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs outline-none transition focus:border-[#00BFA5] focus:ring-4 focus:ring-[#00BFA5]/10 dark:border-white/10 dark:bg-[#102B4D] ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'}`} />
+                    </label>
+                  </div>
                   <div className="flex items-center gap-2 text-[10px] font-semibold text-slate-400"><span className="h-2 w-2 rounded-full bg-[#00BFA5]" />{t.apiOffline}</div>
                 </div>
                 {feedback && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-xs font-bold text-red-700 dark:bg-red-400/10 dark:text-red-200">{feedback}</p>}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {[...uploadedImages.map((item) => ({ ...item, category: t.uploaded })), ...mediaLibrary.map((item) => ({ ...item, category: item.category === 'Team' ? t.team : t.projects }))].map((image, index) => (
-                  <button key={`${image.url}-${index}`} onClick={() => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], imageUrl: image.url } })); setActiveSection('content'); setSaved(false); setHasPendingChanges(true); }} className="group overflow-hidden rounded-2xl border border-[#E7ECF2] bg-white text-start transition hover:-translate-y-1 hover:border-[#00BFA5]/50 hover:shadow-lg dark:border-white/10 dark:bg-[#0B1F3A]">
-                      <div className="relative h-48 overflow-hidden bg-slate-100 dark:bg-[#102B4D]"><img src={image.url} alt={image.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><span className="absolute bottom-3 left-3 rounded-lg bg-[#0B1F3A]/80 px-2.5 py-1.5 text-[9px] font-bold text-white backdrop-blur-sm">{image.category}</span></div>
-                      <div className="flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate text-xs font-extrabold">{image.name}</p><p className="mt-1 text-[10px] text-slate-400">{t.chooseImage}</p></div><ArrowUpRight size={16} className="shrink-0 text-[#008F7D]" /></div>
-                    </button>
-                  ))}
-                </div>
+                {filteredMedia.length === 0 ? (
+                  <p className="rounded-2xl border border-dashed border-[#C9D6E1] px-5 py-12 text-center text-sm font-semibold text-slate-400 dark:border-white/15">{t.noMedia}</p>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {filteredMedia.map((image) => (
+                      <article key={'id' in image ? image.id : image.url} className="group relative overflow-hidden rounded-2xl border border-[#E7ECF2] bg-white transition hover:-translate-y-1 hover:border-[#00BFA5]/50 hover:shadow-lg dark:border-white/10 dark:bg-[#0B1F3A]">
+                        <button onClick={() => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], imageUrl: image.url } })); setActiveSection('content'); markPagePending(); }} className="block w-full text-start">
+                          <div className="relative h-48 overflow-hidden bg-slate-100 dark:bg-[#102B4D]"><img src={image.url} alt={image.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><span className="absolute bottom-3 left-3 rounded-lg bg-[#0B1F3A]/80 px-2.5 py-1.5 text-[9px] font-bold text-white backdrop-blur-sm">{image.category === 'uploaded' ? t.uploaded : image.category === 'Team' ? t.team : t.projects}</span></div>
+                          <div className="flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate text-xs font-extrabold">{image.name}</p><p className="mt-1 text-[10px] text-slate-400">{t.chooseImage}</p></div><ArrowUpRight size={16} className="shrink-0 text-[#008F7D]" /></div>
+                        </button>
+                        {'id' in image && <button type="button" onClick={() => handleRemoveUploadedImage(image)} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-white/95 text-red-600 shadow-md transition hover:bg-red-50 dark:bg-[#0B1F3A]/90 dark:text-red-300 dark:hover:bg-red-400/10" aria-label={`${t.removeMedia}: ${image.name}`} title={t.removeMedia}><Trash2 size={16} /></button>}
+                      </article>
+                    ))}
+                  </div>
+                )}
                 <p className="rounded-xl bg-[#F6F8FB] px-4 py-3 text-[11px] leading-5 text-slate-500 dark:bg-white/[0.03] dark:text-slate-300">{t.draftNotice}</p>
               </div>
             )}
