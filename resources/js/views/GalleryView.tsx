@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
 import { Footer } from '../components/Footer';
+import { readAdminPageContent } from '../API';
 
 // Image Assets
 import portfolioImg from '../assets/images/portfolio_mockup.jpg';
@@ -14,6 +15,7 @@ import techLeadImg from '../assets/images/tech_lead.jpg';
 
 export const GalleryView: React.FC = () => {
   const { language, isRtl, openConsultationModal } = useApp();
+  const galleryDraft = readAdminPageContent('gallery');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -281,11 +283,13 @@ export const GalleryView: React.FC = () => {
               </span>
             </div>
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#0D1C2E] dark:text-white tracking-tight leading-tight max-w-3xl mx-auto mb-6">
-              {curContent.title}
+              {galleryDraft?.title || curContent.title}
             </h1>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed font-light mb-10">
-              {curContent.subtitle}
+              {galleryDraft?.description || curContent.subtitle}
             </p>
+
+            {galleryDraft?.imageUrl && <img src={galleryDraft.imageUrl} alt={galleryDraft.title} className="mx-auto mb-10 h-40 w-full max-w-xl rounded-2xl object-cover shadow-xl" />}
 
             {/* SEARCH INPUT */}
             <div className="max-w-xl mx-auto relative">

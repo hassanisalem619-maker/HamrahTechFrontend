@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
 import { Footer } from '../components/Footer';
+import { readAdminPageContent } from '../API';
 
 // Image Assets
 import portfolioImg from '../assets/images/portfolio_mockup.jpg';
@@ -563,6 +564,7 @@ const SectionDivider: React.FC = () => (
 
 export const ServicesView: React.FC = () => {
   const { isRtl, language, openConsultationModal } = useApp();
+  const servicesDraft = readAdminPageContent('services');
   
   const langKey = (language === 'prs' ? 'prs' : language === 'pus' ? 'pus' : 'en') as 'en' | 'prs' | 'pus';
   const curContent = servicesContent[langKey];
@@ -608,9 +610,16 @@ export const ServicesView: React.FC = () => {
               </span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-black text-[#0B1F3A] dark:text-white tracking-tight leading-tight max-w-2xl text-wrap">
-              {curContent.introTitle}
+              {servicesDraft?.title || curContent.introTitle}
             </h1>
           </ScrollReveal>
+
+          {servicesDraft && (servicesDraft.imageUrl || servicesDraft.description) && (
+            <div className={`mb-10 flex flex-col gap-5 rounded-3xl border border-[#DCE9FF] bg-white/70 p-5 dark:border-white/10 dark:bg-[#0B1F3A]/60 sm:flex-row sm:items-center ${isRtl ? 'text-right' : 'text-left'}`}>
+              {servicesDraft.imageUrl && <img src={servicesDraft.imageUrl} alt={servicesDraft.title} className="h-36 w-full rounded-2xl object-cover sm:w-56" />}
+              {servicesDraft.description && <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{servicesDraft.description}</p>}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             

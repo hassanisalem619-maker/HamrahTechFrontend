@@ -4,6 +4,7 @@ import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { Footer } from '../components/Footer';
+import { readAdminPageContent } from '../API';
 
 // Image Imports matching existing project assets
 import founderImg from '../assets/images/founder.jpg';
@@ -16,6 +17,7 @@ import collageDesignImg from '../assets/images/design_sketch.jpg';
 
 export const AboutView: React.FC = () => {
   const { language, isRtl, openConsultationModal, t } = useApp();
+  const aboutContent = readAdminPageContent('about');
   
   // Timeline scroll progress
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -103,6 +105,7 @@ export const AboutView: React.FC = () => {
 
       {/* 1. ABOUT INTRO */}
       <div className="relative w-full h-[180px] sm:h-[220px] overflow-hidden bg-gradient-to-b from-transparent via-[#EFF4FF] dark:via-[#0D2645] to-[#F8F9FF] dark:to-[#0B1F3A] flex items-center justify-center pointer-events-none">
+        {aboutContent?.imageUrl && <img src={aboutContent.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[250px] bg-gradient-to-tr from-[#0B1F3A]/10 to-[#00F5D4]/10 rounded-full blur-[140px] animate-pulse" />
       </div>
 
@@ -119,11 +122,11 @@ export const AboutView: React.FC = () => {
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight leading-[1.15]">
-              {t.aboutUs.title}
+              {aboutContent?.title || t.aboutUs.title}
             </h2>
 
             <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed font-light">
-              {t.aboutUs.desc1}
+              {aboutContent?.description || t.aboutUs.desc1}
             </p>
 
             <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-light">

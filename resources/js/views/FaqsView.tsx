@@ -5,6 +5,7 @@ import { ScrollReveal } from '../components/ScrollReveal';
 import { Link } from 'react-router-dom';
 import logoImg from '../assets/images/logo.jpg';
 import { Footer } from '../components/Footer';
+import { readAdminPageContent } from '../API';
 
 // Helper for localizing digits based on language
 const formatLocalizedDigits = (text: string, lang: string) => {
@@ -174,6 +175,7 @@ const localizedContent = {
 
 export const FaqsView: React.FC = () => {
   const { language, isRtl, openConsultationModal } = useApp();
+  const faqsDraft = readAdminPageContent('faqs');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const [leadForm, setLeadForm] = useState({ fullName: '', email: '', message: '', newsletter: true });
@@ -200,6 +202,7 @@ export const FaqsView: React.FC = () => {
       
       {/* 1. HERO SPACE */}
       <div className="relative w-full h-[180px] sm:h-[220px] md:h-[260px] overflow-hidden bg-gradient-to-b from-[#EFF4FF] dark:from-[#0F1A30] to-[#F8F9FF] dark:to-[#0A1224] flex items-center justify-center">
+        {faqsDraft?.imageUrl && <img src={faqsDraft.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[250px] bg-gradient-to-tr from-[#FF5722]/10 to-[#2EE6D6]/10 rounded-full blur-[140px] animate-pulse" />
       </div>
 
@@ -316,8 +319,9 @@ export const FaqsView: React.FC = () => {
                   <span className="text-xs font-bold uppercase tracking-widest text-[#FF5722]">{currentT.faqEyebrow}</span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#0D1C2E] dark:text-white tracking-tight leading-none">
-                  {currentT.faqTitle}
+                  {faqsDraft?.title || currentT.faqTitle}
                 </h2>
+                {faqsDraft?.description && <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-300">{faqsDraft.description}</p>}
               </div>
 
               <div className="flex flex-col space-y-4">

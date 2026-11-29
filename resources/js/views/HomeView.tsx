@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
 import { AnimatedCounter, formatLocalizedNumber } from '../components/AnimatedCounter';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'motion/react';
+import { readAdminPageContent } from '../API';
 
 // Local Image Imports
 import founderImg from '../assets/images/founder.jpg';
@@ -48,6 +49,7 @@ const StepCard: React.FC<StepCardProps> = ({ step, index, isRtl }) => {
 
 export const HomeView: React.FC = () => {
   const { t, isRtl, language, openConsultationModal } = useApp();
+  const homeContent = readAdminPageContent('home');
 
   // Scroll logic for the text-fill animation in About Section
   const aboutSectionRef = useRef<HTMLElement>(null);
@@ -390,16 +392,20 @@ export const HomeView: React.FC = () => {
           {/* Centered H1: "Full-Service Digital Solutions To Get You More Leads & Growth" */}
           <ScrollReveal variant="fade-up" delay={0.1}>
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight leading-[1.1] mb-8 max-w-5xl">
-              Full-Service <span className="bg-gradient-to-r from-[#0B1F3A] via-[#0B1F3A] to-[#00F5D4] bg-clip-text text-transparent">Digital Solutions</span> To Get You More Leads & Growth
+              {homeContent?.title || <>Full-Service <span className="bg-gradient-to-r from-[#0B1F3A] via-[#0B1F3A] to-[#00F5D4] bg-clip-text text-transparent">Digital Solutions</span> To Get You More Leads & Growth</>}
             </h1>
           </ScrollReveal>
 
           {/* Short muted paragraph below */}
           <ScrollReveal variant="fade-up" delay={0.2}>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-[600px] leading-relaxed mb-10">
-              {t.hero.description1}
+              {homeContent?.description || t.hero.description1}
             </p>
           </ScrollReveal>
+
+          {homeContent?.imageUrl && (
+            <img src={homeContent.imageUrl} alt={homeContent.title} className="mb-8 h-36 w-full max-w-sm rounded-2xl border border-slate-200 object-cover shadow-xl dark:border-white/10" />
+          )}
 
           {/* Pill Button "Get a Free Consultation" */}
           <ScrollReveal variant="fade-up" delay={0.3}>

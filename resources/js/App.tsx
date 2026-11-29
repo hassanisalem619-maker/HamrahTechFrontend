@@ -1,11 +1,13 @@
 import React, { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { AuthProvider } from './context/AuthContext';
 import { Header } from './components/Header';
 import { ConsultationModal } from './components/ConsultationModal';
 import { ScrollToTop } from './components/ScrollToTop';
 import { RouteProgressBar } from './components/RouteProgressBar';
 import { PageLoader } from './components/PageLoader';
+import { ProtectedRoute } from './components/ProtectedRoute';
 
 const HomeView = lazy(() => import('./views/HomeView').then(m => ({ default: m.HomeView })));
 const AboutView = lazy(() => import('./views/AboutView').then(m => ({ default: m.AboutView })));
@@ -13,6 +15,8 @@ const ServicesView = lazy(() => import('./views/ServicesView').then(m => ({ defa
 const FaqsView = lazy(() => import('./views/FaqsView').then(m => ({ default: m.FaqsView })));
 const ContactView = lazy(() => import('./views/ContactView').then(m => ({ default: m.ContactView })));
 const GalleryView = lazy(() => import('./views/GalleryView').then(m => ({ default: m.GalleryView })));
+const AdminView = lazy(() => import('./views/AdminView').then(m => ({ default: m.AdminView })));
+const LoginView = lazy(() => import('./views/LoginView').then(m => ({ default: m.LoginView })));
 
 const MainLayout: React.FC = () => {
   return (
@@ -47,7 +51,21 @@ export default function App() {
   return (
     <BrowserRouter>
       <AppProvider>
-        <MainLayout />
+        <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<Suspense fallback={<PageLoader />}><LoginView /></Suspense>} />
+          <Route path="/register" element={<Navigate to="/login" replace />} />
+          <Route
+            path="/admin/*"
+            element={
+              <ProtectedRoute role="admin">
+                <Suspense fallback={<PageLoader />}><AdminView /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/*" element={<MainLayout />} />
+        </Routes>
+        </AuthProvider>
       </AppProvider>
     </BrowserRouter>
   );
