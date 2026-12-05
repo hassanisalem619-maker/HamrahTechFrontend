@@ -1,54 +1,130 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}"
+      dir="{{ in_array(app()->getLocale(), ['fa', 'ps']) ? 'rtl' : 'ltr' }}">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - HamrahTech</title>
+
+    <title>{{ __('messages.register') }} - HamrahTech</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            text-align: start;
+        }
+
+        .language-container {
+            margin-bottom: 25px;
+        }
+
+        .register-form div {
+            margin-bottom: 15px;
+        }
+
+        .register-form input {
+            display: block;
+            width: 250px;
+            max-width: 100%;
+            padding: 9px;
+            margin-top: 5px;
+        }
+
+        button {
+            padding: 9px 20px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Create Account</h1>
+    <div class="language-container">
+        @include('partials.language-switcher')
+    </div>
 
-    <form action="{{ route('register.store') }}" method="POST">
+    <h1>{{ __('messages.create_account') }}</h1>
+
+    <form action="{{ route('register.store') }}" method="POST" class="register-form">
 
         @csrf
 
         <div>
-            <label>Name</label>
-            <input type="text" name="name" value="{{ old('name') }}">
+            <label for="name">{{ __('messages.name') }}</label>
+
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ old('name') }}"
+                autocomplete="name"
+            >
+
             @error('name')
-                <p>{{ $message }}</p>
+                <p class="error">{{ $message }}</p>
             @enderror
         </div>
 
         <div>
-            <label>Email</label>
-            <input type="email" name="email" value="{{ old('email') }}">
+            <label for="email">{{ __('messages.email') }}</label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ old('email') }}"
+                autocomplete="email"
+            >
+
             @error('email')
-                <p>{{ $message }}</p>
+                <p class="error">{{ $message }}</p>
             @enderror
         </div>
 
         <div>
-            <label>Password</label>
-            <input type="password" name="password">
+            <label for="password">{{ __('messages.password') }}</label>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="new-password"
+            >
+
             @error('password')
-                <p>{{ $message }}</p>
+                <p class="error">{{ $message }}</p>
             @enderror
         </div>
 
         <div>
-            <label>Confirm Password</label>
-            <input type="password" name="password_confirmation">
+            <label for="password_confirmation">
+                {{ __('messages.confirm_password') }}
+            </label>
+
+            <input
+                type="password"
+                id="password_confirmation"
+                name="password_confirmation"
+                autocomplete="new-password"
+            >
         </div>
 
-        <button type="submit">Register</button>
+        <button type="submit">
+            {{ __('messages.register') }}
+        </button>
 
     </form>
 
     <p>
-        Already have an account?
-        <a href="{{ route('login') }}">Login</a>
+        {{ __('messages.already_account') }}
+        <a href="{{ route('login') }}">
+            {{ __('messages.login') }}
+        </a>
     </p>
 
 </body>
