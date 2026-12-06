@@ -1,0 +1,98 @@
+
+### 1. API LOGIN
+POST http://127.0.0.1:8000/api/login
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "hassanisalem619@gmail.com",
+    "password": "Salem12345",
+    "device_name": "My Computer"
+}
+
+###
+
+### 2. GET ALL USERS
+GET http://127.0.0.1:8000/api/admin/users
+Accept: application/json
+Authorization: Bearer YOUR_TOKEN
+
+###
+
+### 3. GET SINGLE USER
+GET http://127.0.0.1:8000/api/admin/users/2
+Accept: application/json
+Authorization: Bearer YOUR_TOKEN
+
+###
+
+### 4. GET AUTHENTICATED USER
+GET http://127.0.0.1:8000/api/user
+Accept: application/json
+Authorization: Bearer YOUR_TOKEN
+
+###
+
+### 5. CREATE USER
+POST http://127.0.0.1:8000/api/admin/users
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+    "name": "Test Developer",
+    "email": "developer@example.com",
+    "password": "Test123456",
+    "password_confirmation": "Test123456"
+}
+
+###
+
+### 6. UPDATE USER
+PUT http://127.0.0.1:8000/api/admin/users/2
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+    "name": "Salem Updated"
+}
+
+###
+
+### 7. UPDATE USER ROLE
+PUT http://127.0.0.1:8000/api/admin/users/2/role
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+    "role": "admin"
+}
+
+###
+
+### 8. DELETE USER
+DELETE http://127.0.0.1:8000/api/admin/users/2
+Accept: application/json
+Authorization: Bearer YOUR_TOKEN
+
+###
+
+### 9. API LOGOUT
+POST http://127.0.0.1:8000/api/logout
+Accept: application/json
+Authorization: Bearer YOUR_TOKEN
+
+###
+
+### Test Admin Users API
+GET http://127.0.0.1:8000/api/admin/users
+Accept: application/json
+Authorization: Bearer YOUR_TOKEN
+
+
+
+GET http://127.0.0.1:8000/api/admin/users
+Accept: application/json
+Authorization: Bearer PASTE_YOUR_FULL_TOKEN_HERE
