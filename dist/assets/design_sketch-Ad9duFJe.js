@@ -1,0 +1,1 @@
+var e=`/assets/portfolio_mockup-BwCNocKg.jpg`,t=`/assets/insights_mockup-BziLlJpo.jpg`,n=`/assets/team_meeting-85rTy6dS.jpg`,r=`/assets/design_sketch-DmIZqou3.jpg`;export{e as i,n,t as r,r as t};

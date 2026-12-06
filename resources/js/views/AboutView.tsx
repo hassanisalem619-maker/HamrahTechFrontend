@@ -4,6 +4,8 @@ import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { Footer } from '../components/Footer';
+import { SiteIcon } from '../components/SiteIcon';
+import { SiteImage } from '../components/SiteImage';
 import { readAdminPageContent } from '../API';
 
 // Image Imports matching existing project assets
@@ -95,7 +97,7 @@ export const AboutView: React.FC = () => {
   const SectionDivider = () => (
     <div className="relative w-full py-4 flex items-center justify-center bg-[#F8F9FF] dark:bg-[#0B1F3A]">
       <div className="w-full max-w-[1100px] h-[1px] bg-slate-300 dark:bg-white/10 relative">
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#0B1F3A] shadow-[0_0_10px_#0B1F3A]" />
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] shadow-[0_0_10px_#0B1F3A] dark:shadow-[0_0_10px_#00F5D4]" />
       </div>
     </div>
   );
@@ -104,8 +106,8 @@ export const AboutView: React.FC = () => {
     <div className="flex flex-col w-full bg-[#F8F9FF] dark:bg-[#0B1F3A] text-[#44474E] dark:text-[#9CA3AF] selection:bg-[#00F5D4] selection:text-[#0B1F3A] transition-colors duration-300 pt-20">
 
       {/* 1. ABOUT INTRO */}
-      <div className="relative w-full h-[180px] sm:h-[220px] overflow-hidden bg-gradient-to-b from-transparent via-[#EFF4FF] dark:via-[#0D2645] to-[#F8F9FF] dark:to-[#0B1F3A] flex items-center justify-center pointer-events-none">
-        {aboutContent?.imageUrl && <img src={aboutContent.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />}
+      <div className="relative w-full h-[72px] sm:h-[88px] overflow-hidden bg-gradient-to-b from-transparent via-[#EFF4FF] dark:via-[#0D2645] to-[#F8F9FF] dark:to-[#0B1F3A] flex items-center justify-center pointer-events-none">
+        {aboutContent?.imageUrl && <SiteImage src={aboutContent.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[250px] bg-gradient-to-tr from-[#0B1F3A]/10 to-[#00F5D4]/10 rounded-full blur-[140px] animate-pulse" />
       </div>
 
@@ -115,8 +117,8 @@ export const AboutView: React.FC = () => {
           {/* Left Column */}
           <ScrollReveal variant="fade-right" className="lg:col-span-7 flex flex-col space-y-6">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#0B1F3A] shadow-[0_0_8px_#0B1F3A]" />
-              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A]">
+              <span className="w-2 h-2 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] shadow-[0_0_8px_#0B1F3A] dark:shadow-[0_0_8px_#00F5D4]" />
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">
                 {t.aboutUs.badge}
               </span>
             </div>
@@ -141,15 +143,15 @@ export const AboutView: React.FC = () => {
                       key={i}
                       animate={{ height: ['15%', '100%', '15%'] }}
                       transition={{ repeat: Infinity, duration: multiplier, ease: 'easeInOut' }}
-                      className="w-0.5 bg-[#0B1F3A] rounded-full"
+                      className="w-0.5 bg-[#0B1F3A] dark:bg-[#00F5D4] rounded-full"
                     />
                   ))}
                 </div>
 
                 <div className="flex -space-x-3 shrink-0">
-                  <img src={founderImg} alt="Founder" className="w-10 h-10 rounded-full border-2 border-white dark:border-[#0B1F3A] object-cover object-top" />
-                  <img src={techLeadImg} alt="CEO" className="w-10 h-10 rounded-full border-2 border-white dark:border-[#0B1F3A] object-cover object-top" />
-                  <img src={growthLeadImg} alt="Manager" className="w-10 h-10 rounded-full border-2 border-white dark:border-[#0B1F3A] object-cover object-top" />
+                  <SiteImage src={founderImg} alt="Founder" className="w-10 h-10 rounded-full border-2 border-white dark:border-[#0B1F3A] object-cover object-top" />
+                  <SiteImage src={techLeadImg} alt="CEO" className="w-10 h-10 rounded-full border-2 border-white dark:border-[#0B1F3A] object-cover object-top" />
+                  <SiteImage src={growthLeadImg} alt="Manager" className="w-10 h-10 rounded-full border-2 border-white dark:border-[#0B1F3A] object-cover object-top" />
                 </div>
 
                 <div className="text-left">
@@ -162,9 +164,7 @@ export const AboutView: React.FC = () => {
                 onClick={openConsultationModal}
                 className="inline-flex items-center gap-2.5 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] font-bold text-sm px-7 py-4 rounded-full transition shadow-xl cursor-pointer transform hover:scale-[1.02] active:scale-[0.98]"
               >
-                <span className="material-symbols-outlined text-xs bg-white/20 rounded-full p-0.5 flex items-center justify-center font-bold">
-                  arrow_outward
-                </span>
+                <SiteIcon name="arrow_outward" className="text-xs bg-white/20 rounded-full p-0.5 font-bold" />
                 <span>{t.nav.freeConsultation}</span>
               </button>
             </div>
@@ -178,7 +178,7 @@ export const AboutView: React.FC = () => {
               className="relative p-8 sm:p-10 rounded-3xl bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 shadow-2xl flex flex-col items-center justify-center text-center group max-w-sm w-full"
             >
               <div className="w-14 h-14 rounded-full border border-[#DCE9FF] dark:border-white/10 bg-slate-50 dark:bg-white/5 flex items-center justify-center text-[#00F5D4] mb-6 shadow-md group-hover:scale-105 transition-transform">
-                <span className="material-symbols-outlined text-3xl font-light">hub</span>
+                <SiteIcon name="hub" className="text-3xl font-light" />
               </div>
               <h3 className="text-xl font-bold text-[#0B1F3A] dark:text-white mb-3 group-hover:text-[#00F5D4] transition-colors">
                 {t.aboutUs.collabTitle}
@@ -201,8 +201,8 @@ export const AboutView: React.FC = () => {
           
           <ScrollReveal variant="fade-up" className="text-center mb-24">
             <div className="flex items-center justify-center gap-2 mb-4">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] shadow-[0_0_8px_#0B1F3A]" />
-              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] shadow-[0_0_8px_#0B1F3A] dark:shadow-[0_0_8px_#00F5D4]" />
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">
                 {t.aboutUs.storyBadge}
               </span>
             </div>
@@ -234,10 +234,10 @@ export const AboutView: React.FC = () => {
                           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                           className="w-full max-w-[340px] bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 rounded-2xl p-6 relative group hover:border-[#0B1F3A]/40 shadow-xl transition-all duration-300"
                         >
-                          <span className="absolute top-4 right-4 px-2 py-0.5 rounded bg-slate-100 dark:bg-black/60 border border-slate-200 dark:border-white/5 text-[10px] font-bold text-[#0B1F3A] tracking-wider uppercase">
+                          <span className="absolute top-4 right-4 px-2 py-0.5 rounded bg-slate-100 dark:bg-black/60 border border-slate-200 dark:border-white/5 text-[10px] font-bold text-[#0B1F3A] dark:text-slate-100 tracking-wider uppercase">
                             {item.year}
                           </span>
-                          <h4 className="text-base font-bold text-[#0B1F3A] dark:text-white mt-2 mb-3 tracking-tight group-hover:text-[#0B1F3A] transition-colors">
+                          <h4                           className="text-base font-bold text-[#0B1F3A] dark:text-white mt-2 mb-3 tracking-tight group-hover:text-[#0B1F3A] dark:group-hover:text-[#00F5D4] transition-colors">
                             {item.title}
                           </h4>
                           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-light">
@@ -275,10 +275,10 @@ export const AboutView: React.FC = () => {
                           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                           className="w-full max-w-[340px] bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 rounded-2xl p-6 relative group hover:border-[#0B1F3A]/40 shadow-xl transition-all duration-300"
                         >
-                          <span className="absolute top-4 right-4 px-2 py-0.5 rounded bg-slate-100 dark:bg-black/60 border border-slate-200 dark:border-white/5 text-[10px] font-bold text-[#0B1F3A] tracking-wider uppercase">
+                          <span className="absolute top-4 right-4 px-2 py-0.5 rounded bg-slate-100 dark:bg-black/60 border border-slate-200 dark:border-white/5 text-[10px] font-bold text-[#0B1F3A] dark:text-slate-100 tracking-wider uppercase">
                             {item.year}
                           </span>
-                          <h4 className="text-base font-bold text-[#0B1F3A] dark:text-white mt-2 mb-3 tracking-tight group-hover:text-[#0B1F3A] transition-colors">
+                          <h4                           className="text-base font-bold text-[#0B1F3A] dark:text-white mt-2 mb-3 tracking-tight group-hover:text-[#0B1F3A] dark:group-hover:text-[#00F5D4] transition-colors">
                             {item.title}
                           </h4>
                           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-light">
@@ -308,8 +308,8 @@ export const AboutView: React.FC = () => {
           
           <ScrollReveal variant="fade-right" className="lg:col-span-6 text-left">
             <div className="flex items-center gap-2 mb-4">
-              <span className="w-2 h-2 rounded-full bg-[#0B1F3A] shadow-[0_0_8px_#0B1F3A]" />
-              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A]">
+              <span className="w-2 h-2 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] shadow-[0_0_8px_#0B1F3A] dark:shadow-[0_0_8px_#00F5D4]" />
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">
                 {t.aboutUs.recognitionBadge}
               </span>
             </div>
@@ -382,7 +382,7 @@ export const AboutView: React.FC = () => {
             ].map((srv, idx) => (
               <ScrollReveal key={idx} variant="fade-up" delay={idx * 0.1}>
                 <div className="relative rounded-2xl overflow-hidden border border-[#DCE9FF] dark:border-white/10 bg-white dark:bg-[#0B1F3A] group h-[290px] flex flex-col justify-end p-6 shadow-2xl">
-                  <img
+                  <SiteImage
                     src={srv.img}
                     alt={srv.title}
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -507,7 +507,7 @@ export const AboutView: React.FC = () => {
                     style={{ transformOrigin: 'bottom center' }}
                     className="absolute w-[220px] h-[310px] sm:w-[270px] sm:h-[370px] rounded-[28px] overflow-hidden border border-white/10 shadow-2xl bg-zinc-900 cursor-pointer group"
                   >
-                    <img src={member.img} alt={member.name} className="w-full h-full object-cover object-top" referrerPolicy="no-referrer" />
+                    <SiteImage src={member.img} alt={member.name} className="w-full h-full object-cover object-top" referrerPolicy="no-referrer" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent z-10" />
                     <motion.div
                       initial={{ opacity: 0, y: 8 }}

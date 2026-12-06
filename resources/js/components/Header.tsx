@@ -3,6 +3,8 @@ import { useApp, PageView } from '../context/AppContext';
 import { Language } from '../i18n/translations';
 import { motion, AnimatePresence } from 'motion/react';
 import logoImg from '../assets/images/logo.jpg';
+import { SiteIcon } from './SiteIcon';
+import { SiteImage } from './SiteImage';
 
 export const Header: React.FC = () => {
   const { language, setLanguage, theme, toggleTheme, t, isRtl, openConsultationModal, currentPage, setCurrentPage } = useApp();
@@ -76,7 +78,7 @@ export const Header: React.FC = () => {
                 className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
               >
                 <div className="relative w-8 h-8 rounded-lg overflow-hidden bg-white/10 dark:bg-white/5 border border-slate-200 dark:border-white/10 p-0.5">
-                  <img
+                  <SiteImage
                     src={logoImg}
                     alt="Hamrah Tech Logo"
                     className="w-full h-full object-contain"
@@ -84,7 +86,7 @@ export const Header: React.FC = () => {
                   />
                 </div>
                 <span className="hidden sm:inline text-sm font-black tracking-tight text-slate-900 dark:text-white">
-                  Hamrah<span className="text-[#FF5722] dark:text-[#FF7A59]">Tech</span>
+                  Hamrah<span className="text-[#087A6D] dark:text-[#00F5D4]">Tech</span>
                 </span>
               </button>
 
@@ -116,9 +118,9 @@ export const Header: React.FC = () => {
                     onClick={() => setIsLangDropdownOpen(!isLangDropdownOpen)}
                     className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-800 dark:text-white hover:border-[#2EE6D6] transition-all cursor-pointer shadow-sm"
                   >
-                    <span className="material-symbols-outlined text-sm text-[#2EE6D6]">translate</span>
+                    <SiteIcon name="translate" className="text-sm text-[#2EE6D6]" />
                     <span>{language === 'en' ? 'EN' : language === 'prs' ? 'دری' : 'پښتو'}</span>
-                    <span className="material-symbols-outlined text-xs">arrow_drop_down</span>
+                    <SiteIcon name="arrow_drop_down" className="text-xs" />
                   </button>
 
                   {isLangDropdownOpen && (
@@ -154,9 +156,7 @@ export const Header: React.FC = () => {
                   className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-[#2EE6D6] flex items-center justify-center hover:scale-105 transition-all cursor-pointer shadow-sm"
                   title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 >
-                  <span className="material-symbols-outlined text-base">
-                    {theme === 'dark' ? 'light_mode' : 'dark_mode'}
-                  </span>
+                  <SiteIcon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} className="text-base" />
                 </button>
 
                 {/* Primary CTA */}
@@ -165,9 +165,7 @@ export const Header: React.FC = () => {
                   className="inline-flex items-center gap-1.5 bg-[#2EE6D6] hover:bg-[#52EDE1] text-[#0F2040] font-black text-xs px-3.5 py-2 sm:px-4.5 sm:py-2.5 rounded-full transition-all duration-200 transform active:scale-95 shadow-md cursor-pointer whitespace-nowrap"
                 >
                   {/* Circular Arrow Icon on its Left */}
-                  <span className="material-symbols-outlined text-xs sm:text-sm font-black bg-white/30 rounded-full p-0.5 flex items-center justify-center">
-                    arrow_outward
-                  </span>
+                  <SiteIcon name="arrow_outward" className="text-xs sm:text-sm font-black bg-white/30 rounded-full p-0.5" />
                   <span className="hidden xs:inline">{t.nav.getInTouch}</span>
                 </button>
 
@@ -176,9 +174,7 @@ export const Header: React.FC = () => {
                   onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                   className="md:hidden w-8.5 h-8.5 rounded-full bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white flex items-center justify-center cursor-pointer hover:bg-slate-200 dark:hover:bg-white/20 transition-all"
                 >
-                  <span className="material-symbols-outlined text-lg">
-                    {isMobileMenuOpen ? 'close' : 'menu'}
-                  </span>
+                  <SiteIcon name={isMobileMenuOpen ? 'close' : 'menu'} className="text-lg" />
                 </button>
               </div>
 

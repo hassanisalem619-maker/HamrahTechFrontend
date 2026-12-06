@@ -3,6 +3,8 @@ import { useApp } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
 import { Footer } from '../components/Footer';
+import { SiteIcon } from '../components/SiteIcon';
+import { SiteImage } from '../components/SiteImage';
 import { readAdminPageContent } from '../API';
 
 // Image Assets
@@ -267,18 +269,18 @@ export const GalleryView: React.FC = () => {
   });
 
   return (
-    <div className="flex flex-col w-full bg-[#F8F9FF] dark:bg-[#0A1224] text-[#44474E] dark:text-[#9CA3AF] selection:bg-[#2EE6D6] selection:text-[#0F2040] transition-colors duration-300 pt-28">
+    <div className="flex flex-col w-full bg-[#F8F9FF] dark:bg-[#0A1224] text-[#44474E] dark:text-[#9CA3AF] selection:bg-[#2EE6D6] selection:text-[#0F2040] transition-colors duration-300 pt-20">
       
       {/* HERO SECTION */}
       <section className="relative w-full py-20 px-6 lg:px-12 bg-[#EFF4FF] dark:bg-[#0F1A30]">
         <div className="absolute top-0 right-1/4 w-[350px] h-[350px] bg-[#2EE6D6]/10 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 left-1/4 w-[280px] h-[280px] bg-[#FF5722]/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 left-1/4 w-[280px] h-[280px] bg-[#00BFA5]/10 dark:bg-[#00F5D4]/10 rounded-full blur-[120px] pointer-events-none" />
 
         <div className="max-w-[1200px] mx-auto text-center relative z-10">
           <ScrollReveal variant="fade-up">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-sm mb-6">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722]" />
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#FF5722]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#00BFA5] dark:bg-[#00F5D4] shadow-[0_0_8px_#00BFA5] dark:shadow-[0_0_8px_#00F5D4]" />
+              <span className="text-xs font-extrabold uppercase tracking-widest text-[#087A6D] dark:text-[#00F5D4]">
                 {curContent.badge}
               </span>
             </div>
@@ -289,13 +291,11 @@ export const GalleryView: React.FC = () => {
               {galleryDraft?.description || curContent.subtitle}
             </p>
 
-            {galleryDraft?.imageUrl && <img src={galleryDraft.imageUrl} alt={galleryDraft.title} className="mx-auto mb-10 h-40 w-full max-w-xl rounded-2xl object-cover shadow-xl" />}
+            {galleryDraft?.imageUrl && <SiteImage src={galleryDraft.imageUrl} alt={galleryDraft.title} className="mx-auto mb-10 h-40 w-full max-w-xl rounded-2xl object-cover shadow-xl" />}
 
             {/* SEARCH INPUT */}
             <div className="max-w-xl mx-auto relative">
-              <span className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 material-symbols-outlined">
-                search
-              </span>
+              <SiteIcon name="search" className="absolute inset-y-0 left-0 ml-4 my-auto text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
@@ -341,7 +341,7 @@ export const GalleryView: React.FC = () => {
               >
                 <div>
                   <div className="h-56 w-full relative overflow-hidden bg-slate-200 dark:bg-slate-900">
-                    <img
+                    <SiteImage
                       src={product.img}
                       alt={product.title}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -350,13 +350,13 @@ export const GalleryView: React.FC = () => {
                     <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-white/90 uppercase border border-white/10">
                       {product.subtitle}
                     </div>
-                    <div className={`absolute bottom-4 ${isRtl ? 'left-4' : 'right-4'} bg-[#FF5722] text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase shadow-md`}>
+                    <div className={`absolute bottom-4 ${isRtl ? 'left-4' : 'right-4'} bg-[#00BFA5] dark:bg-[#00F5D4] text-[#0B1F3A] text-[10px] font-extrabold px-3 py-1 rounded-full uppercase shadow-md`}>
                       {product.badge}
                     </div>
                   </div>
 
                   <div className="p-6">
-                    <h3 className="text-lg sm:text-xl font-black text-[#0D1C2E] dark:text-white mb-2 group-hover:text-[#FF5722] transition-colors">
+                    <h3 className="text-lg sm:text-xl font-black text-[#0D1C2E] dark:text-white mb-2 group-hover:text-[#087A6D] dark:group-hover:text-[#00F5D4] transition-colors">
                       {product.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-light mb-6">
@@ -376,12 +376,10 @@ export const GalleryView: React.FC = () => {
                 <div className="px-6 pb-6 pt-2 border-t border-slate-100 dark:border-white/5 flex items-center justify-between">
                   <button
                     onClick={openConsultationModal}
-                    className="inline-flex items-center gap-2 text-xs font-black text-[#FF5722] hover:underline cursor-pointer group/btn"
+                    className="inline-flex items-center gap-2 text-xs font-black text-[#087A6D] dark:text-[#00F5D4] hover:underline cursor-pointer group/btn"
                   >
                     <span>{language === 'prs' ? 'استعلام قیمت و مشاوره' : language === 'pus' ? 'مشوره او قیمت' : 'Request Demo / Pricing'}</span>
-                    <span className="material-symbols-outlined text-xs group-hover/btn:translate-x-1 transition-transform">
-                      {isRtl ? 'arrow_back' : 'arrow_forward'}
-                    </span>
+                    <SiteIcon name={isRtl ? 'arrow_back' : 'arrow_forward'} className="text-xs group-hover/btn:translate-x-1 transition-transform" />
                   </button>
                 </div>
               </StaggerItem>
@@ -412,7 +410,7 @@ export const GalleryView: React.FC = () => {
             onClick={openConsultationModal}
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#0F2040] dark:bg-[#2EE6D6] text-white dark:text-[#0F2040] font-black text-sm shadow-xl hover:scale-105 transition-all cursor-pointer"
           >
-            <span className="material-symbols-outlined text-sm">arrow_outward</span>
+            <SiteIcon name="arrow_outward" className="text-sm" />
             <span>{curContent.ctaBtn}</span>
           </button>
         </div>

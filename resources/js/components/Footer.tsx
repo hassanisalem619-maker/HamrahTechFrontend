@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import logoImg from '../assets/images/logo.jpg';
+import { SiteIcon } from './SiteIcon';
+import { SiteImage } from './SiteImage';
 
 export const Footer: React.FC = () => {
   const { t } = useApp();
@@ -17,7 +19,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
               <div className="relative w-11 h-11 rounded-xl overflow-hidden border border-[#E2E8EE] dark:border-[#22304A] bg-white shadow-sm shrink-0">
-                <img
+                <SiteImage
                   src={logoImg}
                   alt="Hamrah Tech Logo"
                   className="w-full h-full object-contain p-0.5"
@@ -25,15 +27,15 @@ export const Footer: React.FC = () => {
                 />
               </div>
               <span className="text-2xl font-black tracking-tight text-[#0B1F3A] dark:text-[#F3F4F6]">
-                Hamrah<span className="text-[#0B1F3A] dark:text-[#0B1F3A]">Tech</span>
+                Hamrah<span className="text-[#0B1F3A] dark:text-[#00F5D4]">Tech</span>
               </span>
             </div>
             <p className="text-[#475569] dark:text-[#9CA3AF] text-sm leading-relaxed max-w-sm">
               {t.hero.description1}
             </p>
             <div className="pt-2">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0B1F3A]/10 dark:bg-[#0B1F3A]/10 text-[#0B1F3A] dark:text-[#0B1F3A] text-xs font-bold">
-                <span className="material-symbols-outlined text-sm">verified</span>
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0B1F3A]/10 dark:bg-white/10 text-[#0B1F3A] dark:text-slate-200 text-xs font-bold">
+                <SiteIcon name="verified" className="text-sm" />
                 5★ Rated Digital Marketing Agency
               </span>
             </div>
@@ -94,19 +96,19 @@ export const Footer: React.FC = () => {
             </h4>
             <div className="space-y-2.5 text-xs text-[#475569] dark:text-[#9CA3AF]">
               <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-sm text-[#00BFA5] dark:text-[#00F5D4]">location_on</span>
+                <SiteIcon name="location_on" className="text-sm text-[#00BFA5] dark:text-[#00F5D4]" />
                 <span>{t.contact.addressVal}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-[#00BFA5] dark:text-[#00F5D4]">mail</span>
+                <SiteIcon name="mail" className="text-sm text-[#00BFA5] dark:text-[#00F5D4]" />
                 <span>{t.contact.emailVal}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-[#00BFA5] dark:text-[#00F5D4]">call</span>
+                <SiteIcon name="call" className="text-sm text-[#00BFA5] dark:text-[#00F5D4]" />
                 <span>{t.contact.phoneVal}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-[#00BFA5] dark:text-[#00F5D4]">schedule</span>
+                <SiteIcon name="schedule" className="text-sm text-[#00BFA5] dark:text-[#00F5D4]" />
                 <span>{t.contact.hoursVal}</span>
               </div>
             </div>

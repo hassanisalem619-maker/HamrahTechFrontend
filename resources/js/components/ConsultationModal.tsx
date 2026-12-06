@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { SiteIcon } from './SiteIcon';
 
 export const ConsultationModal: React.FC = () => {
   const { isConsultationModalOpen, closeConsultationModal, t, isRtl } = useApp();
@@ -27,13 +28,13 @@ export const ConsultationModal: React.FC = () => {
           onClick={closeConsultationModal}
           className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#EFF4FF] dark:bg-[#0A1224] border border-[#DCE9FF] dark:border-[#22304A] text-[#475569] dark:text-[#9CA3AF] hover:text-[#0D1C2E] dark:hover:text-white flex items-center justify-center cursor-pointer transition-colors"
         >
-          <span className="material-symbols-outlined text-lg">close</span>
+          <SiteIcon name="close" className="text-lg" />
         </button>
 
         {submitted ? (
           <div className="py-10 text-center space-y-4">
             <div className="w-16 h-16 rounded-full bg-[#006A62]/10 dark:bg-[#2EE6D6]/20 text-[#006A62] dark:text-[#2EE6D6] flex items-center justify-center mx-auto shadow-lg">
-              <span className="material-symbols-outlined text-3xl">check_circle</span>
+              <SiteIcon name="check_circle" className="text-3xl" />
             </div>
             <h3 className="text-2xl font-bold text-[#0D1C2E] dark:text-[#F3F4F6]">
               Thank you! Your inquiry has been sent to Hamrah Tech.
@@ -135,20 +136,18 @@ export const ConsultationModal: React.FC = () => {
                   className="w-full inline-flex items-center justify-center gap-2 bg-[#0F2040] dark:bg-[#2EE6D6] hover:bg-[#172B52] dark:hover:bg-[#52EDE1] text-white dark:text-[#0F2040] font-bold text-sm py-3.5 rounded-full transition shadow-lg cursor-pointer"
                 >
                   <span>{t.modal.submitModal}</span>
-                  <span className="material-symbols-outlined text-lg">
-                    {isRtl ? 'arrow_back' : 'arrow_forward'}
-                  </span>
+                  <SiteIcon name={isRtl ? 'arrow_back' : 'arrow_forward'} className="text-lg" />
                 </button>
               </div>
             </form>
 
             <div className="pt-3 border-t border-[#E2E8EE] dark:border-[#22304A] flex items-center justify-between text-[11px] text-[#475569] dark:text-[#9CA3AF]">
               <span className="flex items-center gap-1">
-                <span className="material-symbols-outlined text-sm text-[#006A62] dark:text-[#2EE6D6]">lock</span>
+                <SiteIcon name="lock" className="text-sm text-[#006A62] dark:text-[#2EE6D6]" />
                 {t.contact.trustBadge1}
               </span>
               <span className="flex items-center gap-1">
-                <span className="material-symbols-outlined text-sm text-[#006A62] dark:text-[#2EE6D6]">verified</span>
+                <SiteIcon name="verified" className="text-sm text-[#006A62] dark:text-[#2EE6D6]" />
                 {t.contact.trustBadge2}
               </span>
             </div>
