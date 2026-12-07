@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { Footer } from '../components/Footer';
+import { SiteIcon } from '../components/SiteIcon';
 
 // Helper for localizing digits based on language
 const formatLocalizedDigits = (text: string, lang: string) => {
@@ -268,8 +269,8 @@ export const ContactView: React.FC = () => {
               
               <div className="flex flex-col gap-4 max-w-3xl">
                 <div className="inline-flex items-center gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A]" />
-                  <span className="text-xs font-black uppercase tracking-widest text-[#0B1F3A]">{currentT.eyebrow}</span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4]" />
+                  <span className="text-xs font-black uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">{currentT.eyebrow}</span>
                 </div>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-black text-[#0B1F3A] dark:text-white tracking-tight leading-[1.1]">
                   {currentT.titleH1}
@@ -307,20 +308,20 @@ export const ContactView: React.FC = () => {
                 
                 <div className="flex flex-col gap-4">
                   <div className="w-12 h-12 rounded-full bg-[#EFF4FF] dark:bg-white/5 border border-[#DCE9FF] dark:border-white/10 flex items-center justify-center text-[#00F5D4] shrink-0 shadow-sm">
-                    <span className="material-symbols-outlined text-xl">location_on</span>
+                    <SiteIcon name="location_on" className="text-xl" />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">{currentT.col1Title}</span>
+                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">{currentT.col1Title}</span>
                     <span className="text-lg sm:text-xl font-black text-[#0B1F3A] dark:text-white leading-tight tracking-tight mt-1">{currentT.col1Val}</span>
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-4">
                   <div className="w-12 h-12 rounded-full bg-[#EFF4FF] dark:bg-white/5 border border-[#DCE9FF] dark:border-white/10 flex items-center justify-center text-[#00F5D4] shrink-0 shadow-sm">
-                    <span className="material-symbols-outlined text-xl">headset</span>
+                    <SiteIcon name="headset" className="text-xl" />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">{currentT.col2Title}</span>
+                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">{currentT.col2Title}</span>
                     <div className="flex flex-col text-lg sm:text-xl font-black text-[#0B1F3A] dark:text-white leading-tight tracking-tight mt-1 gap-1">
                       <span>{currentT.col2Phone}</span>
                       <span className="text-slate-500 dark:text-slate-400 hover:text-[#00F5D4] text-sm font-semibold transition-colors mt-0.5">{currentT.col2Mail}</span>
@@ -330,10 +331,10 @@ export const ContactView: React.FC = () => {
 
                 <div className="flex flex-col gap-4">
                   <div className="w-12 h-12 rounded-full bg-[#EFF4FF] dark:bg-white/5 border border-[#DCE9FF] dark:border-white/10 flex items-center justify-center text-[#00F5D4] shrink-0 shadow-sm">
-                    <span className="material-symbols-outlined text-xl">watch_later</span>
+                    <SiteIcon name="watch_later" className="text-xl" />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">{currentT.col3Title}</span>
+                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">{currentT.col3Title}</span>
                     <span className="text-lg sm:text-xl font-black text-[#0B1F3A] dark:text-white leading-tight tracking-tight mt-1">{currentT.col3Val}</span>
                   </div>
                 </div>
@@ -354,8 +355,8 @@ export const ContactView: React.FC = () => {
             <ScrollReveal variant="fade-up">
               <div className="w-full max-w-[620px] mx-auto bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 rounded-3xl p-6 sm:p-9 md:p-10 shadow-2xl relative overflow-hidden group">
                 
-                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#0B1F3A]/10 border border-[#0B1F3A]/20 text-[#0B1F3A] text-xs font-bold mb-6">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] animate-pulse" />
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#0B1F3A]/10 dark:bg-[#00F5D4]/10 border border-[#0B1F3A]/20 dark:border-[#00F5D4]/20 text-[#0B1F3A] dark:text-[#00F5D4] text-xs font-bold mb-6">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] animate-pulse" />
                   <span>{currentT.responseBadge}</span>
                 </div>
 
@@ -367,7 +368,7 @@ export const ContactView: React.FC = () => {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="p-6 rounded-2xl bg-[#0B1F3A]/10 border border-[#0B1F3A]/30 text-center text-[#0B1F3A] text-sm font-extrabold"
+                    className="p-6 rounded-2xl bg-[#0B1F3A]/10 dark:bg-[#00F5D4]/10 border border-[#0B1F3A]/30 dark:border-[#00F5D4]/30 text-center text-[#0B1F3A] dark:text-[#00F5D4] text-sm font-extrabold"
                   >
                     {currentT.successMsg}
                   </motion.div>
@@ -381,9 +382,9 @@ export const ContactView: React.FC = () => {
                         value={leadForm.fullName}
                         onChange={(e) => setLeadForm({ ...leadForm, fullName: e.target.value })}
                         placeholder=" "
-                        className="w-full bg-transparent border-b border-slate-300 dark:border-white/10 py-3 text-sm text-[#0B1F3A] dark:text-white focus:outline-none focus:border-[#0B1F3A] transition-colors duration-300 peer"
+                        className="w-full bg-transparent border-b border-slate-300 dark:border-white/10 py-3 text-sm text-[#0B1F3A] dark:text-white focus:outline-none focus:border-[#0B1F3A] dark:focus:border-[#00F5D4] transition-colors duration-300 peer"
                       />
-                      <label className="absolute top-3 left-0 text-xs text-slate-500 dark:text-white/40 tracking-wider uppercase pointer-events-none transition-all duration-300 peer-placeholder-shown:text-sm peer-placeholder-shown:top-3 peer-focus:top-[-12px] peer-focus:text-xs peer-focus:text-[#0B1F3A] peer-[:not(:placeholder-shown)]:top-[-12px] peer-[:not(:placeholder-shown)]:text-xs">
+                      <label className="absolute top-3 left-0 text-xs text-slate-500 dark:text-slate-300 tracking-wider uppercase pointer-events-none transition-all duration-300 peer-placeholder-shown:text-sm peer-placeholder-shown:top-3 peer-focus:top-[-12px] peer-focus:text-xs peer-focus:text-[#0B1F3A] dark:peer-focus:text-[#00F5D4] peer-[:not(:placeholder-shown)]:top-[-12px] peer-[:not(:placeholder-shown)]:text-xs">
                         {currentT.fieldName}
                       </label>
                     </div>
@@ -395,9 +396,9 @@ export const ContactView: React.FC = () => {
                         value={leadForm.email}
                         onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
                         placeholder=" "
-                        className="w-full bg-transparent border-b border-slate-300 dark:border-white/10 py-3 text-sm text-[#0B1F3A] dark:text-white focus:outline-none focus:border-[#0B1F3A] transition-colors duration-300 peer"
+                        className="w-full bg-transparent border-b border-slate-300 dark:border-white/10 py-3 text-sm text-[#0B1F3A] dark:text-white focus:outline-none focus:border-[#0B1F3A] dark:focus:border-[#00F5D4] transition-colors duration-300 peer"
                       />
-                      <label className="absolute top-3 left-0 text-xs text-slate-500 dark:text-white/40 tracking-wider uppercase pointer-events-none transition-all duration-300 peer-placeholder-shown:text-sm peer-placeholder-shown:top-3 peer-focus:top-[-12px] peer-focus:text-xs peer-focus:text-[#0B1F3A] peer-[:not(:placeholder-shown)]:top-[-12px] peer-[:not(:placeholder-shown)]:text-xs">
+                      <label className="absolute top-3 left-0 text-xs text-slate-500 dark:text-slate-300 tracking-wider uppercase pointer-events-none transition-all duration-300 peer-placeholder-shown:text-sm peer-placeholder-shown:top-3 peer-focus:top-[-12px] peer-focus:text-xs peer-focus:text-[#0B1F3A] dark:peer-focus:text-[#00F5D4] peer-[:not(:placeholder-shown)]:top-[-12px] peer-[:not(:placeholder-shown)]:text-xs">
                         {currentT.fieldEmail}
                       </label>
                     </div>
@@ -409,9 +410,9 @@ export const ContactView: React.FC = () => {
                         value={leadForm.message}
                         onChange={(e) => setLeadForm({ ...leadForm, message: e.target.value })}
                         placeholder=" "
-                        className="w-full bg-transparent border-b border-slate-300 dark:border-white/10 py-3 text-sm text-[#0B1F3A] dark:text-white focus:outline-none focus:border-[#0B1F3A] transition-colors duration-300 resize-y min-h-[100px] peer"
+                        className="w-full bg-transparent border-b border-slate-300 dark:border-white/10 py-3 text-sm text-[#0B1F3A] dark:text-white focus:outline-none focus:border-[#0B1F3A] dark:focus:border-[#00F5D4] transition-colors duration-300 resize-y min-h-[100px] peer"
                       />
-                      <label className="absolute top-3 left-0 text-xs text-slate-500 dark:text-white/40 tracking-wider uppercase pointer-events-none transition-all duration-300 peer-placeholder-shown:text-sm peer-placeholder-shown:top-3 peer-focus:top-[-12px] peer-focus:text-xs peer-focus:text-[#0B1F3A] peer-[:not(:placeholder-shown)]:top-[-12px] peer-[:not(:placeholder-shown)]:text-xs">
+                      <label className="absolute top-3 left-0 text-xs text-slate-500 dark:text-slate-300 tracking-wider uppercase pointer-events-none transition-all duration-300 peer-placeholder-shown:text-sm peer-placeholder-shown:top-3 peer-focus:top-[-12px] peer-focus:text-xs peer-focus:text-[#0B1F3A] dark:peer-focus:text-[#00F5D4] peer-[:not(:placeholder-shown)]:top-[-12px] peer-[:not(:placeholder-shown)]:text-xs">
                         {currentT.fieldMessage}
                       </label>
                     </div>
@@ -422,7 +423,7 @@ export const ContactView: React.FC = () => {
                         id="contact-form-newsletter"
                         checked={leadForm.newsletter}
                         onChange={(e) => setLeadForm({ ...leadForm, newsletter: e.target.checked })}
-                        className="w-4 h-4 rounded-md border-slate-300 dark:border-white/20 bg-transparent text-[#0B1F3A] focus:ring-0 cursor-pointer"
+                        className="w-4 h-4 rounded-md border-slate-300 dark:border-white/20 bg-transparent accent-[#0B1F3A] dark:accent-[#00F5D4] focus:ring-0 cursor-pointer"
                       />
                       <label htmlFor="contact-form-newsletter" className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer select-none">
                         {currentT.subscribeNews}
@@ -435,9 +436,7 @@ export const ContactView: React.FC = () => {
                     >
                       <span className="font-black uppercase tracking-wider">{currentT.submitNow}</span>
                       <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 dir-rtl:group-hover:-translate-x-1.5 shadow-md">
-                        <span className="material-symbols-outlined text-white dark:text-[#0B1F3A] text-sm font-black">
-                          {isRtl ? 'arrow_back' : 'arrow_forward'}
-                        </span>
+                        <SiteIcon name={isRtl ? 'arrow_back' : 'arrow_forward'} className="text-white dark:text-[#0B1F3A] text-sm font-black" />
                       </div>
                     </button>
 
@@ -452,9 +451,9 @@ export const ContactView: React.FC = () => {
             <ScrollReveal variant="fade-up">
               
               <div className="mb-10 sm:mb-12">
-                <div className="inline-flex items-center gap-2 mb-3 px-3.5 py-1 bg-[#0B1F3A]/10 border border-[#0B1F3A]/20 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0B1F3A]" />
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[#0B1F3A]">{currentT.faqEyebrow}</span>
+                <div className="inline-flex items-center gap-2 mb-3 px-3.5 py-1 bg-[#0B1F3A]/10 dark:bg-[#00F5D4]/10 border border-[#0B1F3A]/20 dark:border-[#00F5D4]/20 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4]" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">{currentT.faqEyebrow}</span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0B1F3A] dark:text-white tracking-tight leading-none">
                   {currentT.faqTitle}
@@ -479,7 +478,7 @@ export const ContactView: React.FC = () => {
                       >
                         <div className="flex items-center gap-4 sm:gap-6">
                           <span className={`font-mono text-xs font-extrabold tracking-wider transition-colors duration-300 ${
-                            isOpen ? 'text-[#0B1F3A]' : 'text-slate-400 dark:text-white/30'
+                            isOpen ? 'text-[#0B1F3A] dark:text-[#00F5D4]' : 'text-slate-400 dark:text-slate-400'
                           }`}>
                             {formatLocalizedDigits(item.id, language)}
                           </span>
@@ -494,11 +493,9 @@ export const ContactView: React.FC = () => {
                         <div className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 ${
                           isOpen 
                             ? 'bg-[#0B1F3A] border-[#0B1F3A] text-white rotate-90' 
-                            : 'border-slate-300 dark:border-white/20 text-slate-500 dark:text-white/50 group-hover:border-slate-400 dark:group-hover:border-white/40'
+                            : 'border-slate-300 dark:border-white/20 text-slate-500 dark:text-slate-400 group-hover:border-slate-400 dark:group-hover:border-white/40'
                         }`}>
-                          <span className="material-symbols-outlined text-sm font-bold">
-                            {isRtl ? 'chevron_left' : 'chevron_right'}
-                          </span>
+                          <SiteIcon name={isRtl ? 'chevron_left' : 'chevron_right'} className="text-sm font-bold" />
                         </div>
                       </button>
 

@@ -9,6 +9,7 @@ import {
   FileText,
   Globe2,
   Image,
+  Languages,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -32,6 +33,8 @@ import {
   type AdminMediaItem,
   type AdminPageId,
 } from '../API';
+import { getTranslationEntries, SITE_IMAGE_ASSETS } from '../siteContent';
+import { SiteImage } from '../components/SiteImage';
 import founderImage from '../assets/images/founder.jpg';
 import logoImage from '../assets/images/logo.jpg';
 import portfolioImage from '../assets/images/portfolio_mockup.jpg';
@@ -39,7 +42,7 @@ import insightsImage from '../assets/images/insights_mockup.jpg';
 import teamImage from '../assets/images/team_meeting.jpg';
 import designImage from '../assets/images/design_sketch.jpg';
 
-type AdminSection = 'overview' | 'content' | 'media' | 'settings';
+type AdminSection = 'overview' | 'content' | 'media' | 'site-images' | 'translations' | 'settings';
 type MediaFilter = 'all' | 'uploaded' | 'Team' | 'Projects';
 type PageDrafts = Record<AdminPageId, { title: string; description: string; imageUrl: string }>;
 
@@ -87,6 +90,8 @@ const copy = {
     overview: 'Overview',
     content: 'Page content',
     media: 'Media library',
+    siteImages: 'Site images',
+    translations: 'Translations',
     settings: 'Settings',
     website: 'Website',
     welcome: 'Website content',
@@ -151,12 +156,29 @@ const copy = {
     add: 'Add new',
     cancel: 'Cancel',
     navigation: 'Navigation',
+    translationIntro: 'Edit every translated site text, including contact details, in English, Dari and Pashto.',
+    translationSearch: 'Search text or translation key...',
+    translationCategory: 'Page or section',
+    translationSaved: 'Translation saved in this browser.',
+    resetTranslation: 'Reset to original',
+    siteImagesTitle: 'Replace any site image',
+    siteImagesIntro: 'Choose an image used anywhere on the website, replace it, or restore the original.',
+    replaceImage: 'Replace image',
+    restoreImage: 'Restore original',
+    imageSaved: 'Site image replaced in this browser.',
+    imageRestored: 'Original image restored.',
+    imageStorageNotice: 'Image replacements are saved only in this browser and are not deployed to the public site.',
+    siteImageTooLarge: 'Choose an image smaller than 10 MB.',
+    noTranslations: 'No text matches your search.',
+    saving: 'Saving...',
   },
   prs: {
     admin: 'پیش‌نمایش پنل مدیریت',
     overview: 'نمای کلی',
     content: 'محتوای صفحات',
     media: 'کتابخانه رسانه',
+    siteImages: 'تصاویر وب‌سایت',
+    translations: 'ترجمه‌ها',
     settings: 'تنظیمات',
     website: 'وب‌سایت',
     welcome: 'مدیریت محتوای وب‌سایت',
@@ -221,12 +243,29 @@ const copy = {
     add: 'افزودن',
     cancel: 'انصراف',
     navigation: 'ناوبری',
+    translationIntro: 'تمام متن‌های ترجمه‌شده، از جمله اطلاعات تماس، را به انگلیسی، دری و پشتو ویرایش کنید.',
+    translationSearch: 'جستجوی متن یا کلید ترجمه...',
+    translationCategory: 'صفحه یا بخش',
+    translationSaved: 'ترجمه در همین مرورگر ذخیره شد.',
+    resetTranslation: 'بازگردانی متن اصلی',
+    siteImagesTitle: 'جایگزینی تمام تصاویر سایت',
+    siteImagesIntro: 'هر تصویری را که در وب‌سایت استفاده شده انتخاب و جایگزین کنید یا به تصویر اصلی برگردانید.',
+    replaceImage: 'جایگزینی تصویر',
+    restoreImage: 'بازگردانی تصویر اصلی',
+    imageSaved: 'تصویر جایگزین در همین مرورگر ذخیره شد.',
+    imageRestored: 'تصویر اصلی بازگردانی شد.',
+    imageStorageNotice: 'جایگزینی تصاویر فقط در همین مرورگر ذخیره می‌شود و در سایت عمومی منتشر نمی‌شود.',
+    siteImageTooLarge: 'تصویری کوچک‌تر از ۱۰ مگابایت انتخاب کنید.',
+    noTranslations: 'متنی با این جستجو پیدا نشد.',
+    saving: 'در حال ذخیره...',
   },
   pus: {
     admin: 'د ادارې پینل مخکتنه',
     overview: 'لنډیز',
     content: 'د پاڼو منځپانګه',
     media: 'د رسنیو کتابتون',
+    siteImages: 'د وېب‌پاڼې انځورونه',
+    translations: 'ژباړې',
     settings: 'امستنې',
     website: 'وېب‌پاڼه',
     welcome: 'د وېب‌پاڼې منځپانګه',
@@ -291,6 +330,21 @@ const copy = {
     add: 'زیاتول',
     cancel: 'لغوه کول',
     navigation: 'لارښود',
+    translationIntro: 'د اړیکو معلوماتو په ګډون د وېب‌پاڼې ټولې ژباړل شوې لیکنې په انګلیسي، دري او پښتو سمې کړئ.',
+    translationSearch: 'متن یا د ژباړې کلیمه ولټوئ...',
+    translationCategory: 'پاڼه یا برخه',
+    translationSaved: 'ژباړه په همدې براوزر کې خوندي شوه.',
+    resetTranslation: 'اصلي متن بېرته وګرځوئ',
+    siteImagesTitle: 'د وېب‌پاڼې هر انځور بدل کړئ',
+    siteImagesIntro: 'د وېب‌پاڼې هر کارېدونکی انځور وټاکئ، بدل یې کړئ یا اصلي بڼه بېرته راوګرځوئ.',
+    replaceImage: 'انځور بدل کړئ',
+    restoreImage: 'اصلي انځور راوګرځوئ',
+    imageSaved: 'بدیل انځور په همدې براوزر کې خوندي شو.',
+    imageRestored: 'اصلي انځور بېرته راوګرځېد.',
+    imageStorageNotice: 'د انځور بدلون یوازې په همدې براوزر کې خوندي کېږي او عامه وېب‌پاڼې ته نه خپرېږي.',
+    siteImageTooLarge: 'له ۱۰ MB څخه کوچنی انځور وټاکئ.',
+    noTranslations: 'د لټون له مخې متن ونه موندل شو.',
+    saving: 'خوندي کېږي...',
   },
 } as const;
 
@@ -332,11 +386,21 @@ function loadDrafts(): PageDrafts {
 
 export const AdminView: React.FC = () => {
   const { theme, toggleTheme } = useApp();
+  const {
+    t: siteTranslations,
+    translationOverrides,
+    updateTranslation,
+    siteImageOverrides,
+    replaceSiteImage,
+    removeSiteImageReplacement,
+  } = useApp();
   const { user, logout, isDevelopmentPreview } = useAuth();
   const navigate = useNavigate();
   const [adminLanguage, setAdminLanguage] = useState<Language>('en');
   const [activeSection, setActiveSection] = useState<AdminSection>('overview');
   const [activePage, setActivePage] = useState<AdminPageId>('home');
+  const [translationCategory, setTranslationCategory] = useState('hero');
+  const [translationSearch, setTranslationSearch] = useState('');
   const [drafts, setDrafts] = useState<PageDrafts>(loadDrafts);
   const [uploadedImages, setUploadedImages] = useState<AdminMediaItem[]>(readAdminMedia);
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
@@ -345,10 +409,19 @@ export const AdminView: React.FC = () => {
   const [saved, setSaved] = useState(false);
   const [pendingPageIds, setPendingPageIds] = useState<Set<AdminPageId>>(() => new Set());
   const [feedback, setFeedback] = useState('');
+  const [selectedSiteImageId, setSelectedSiteImageId] = useState<string | null>(null);
+  const [busySiteImageId, setBusySiteImageId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const siteImageInputRef = useRef<HTMLInputElement>(null);
   const t = copy[adminLanguage];
   const isRtl = adminLanguage !== 'en';
   const selectedDraft = drafts[activePage];
+  const siteTranslationEntries = getTranslationEntries(siteTranslations);
+  const translationCategories = Array.from(new Set(siteTranslationEntries.map((entry) => entry.path.split('.')[0])));
+  const filteredTranslationEntries = siteTranslationEntries.filter((entry) => {
+    const matchesSearch = `${entry.path} ${entry.value}`.toLowerCase().includes(translationSearch.trim().toLowerCase());
+    return matchesSearch && (translationSearch.trim() !== '' || entry.path.startsWith(`${translationCategory}.`));
+  });
   const availableMedia = [
     ...uploadedImages.map((item) => ({ ...item, category: 'uploaded' as const })),
     ...mediaLibrary.map((item) => ({ ...item, category: item.category as 'Team' | 'Projects' })),
@@ -368,6 +441,8 @@ export const AdminView: React.FC = () => {
     { id: 'overview', label: t.overview, icon: <LayoutDashboard size={18} /> },
     { id: 'content', label: t.content, icon: <FileText size={18} /> },
     { id: 'media', label: t.media, icon: <Image size={18} /> },
+    { id: 'site-images', label: t.siteImages, icon: <Image size={18} /> },
+    { id: 'translations', label: t.translations, icon: <Languages size={18} /> },
     { id: 'settings', label: t.settings, icon: <Settings size={18} /> },
   ];
 
@@ -457,6 +532,58 @@ export const AdminView: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
+  const handleSiteImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !selectedSiteImageId) return;
+
+    if (!file.type.startsWith('image/')) {
+      setFeedback(t.imageOnly);
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setFeedback(t.siteImageTooLarge);
+      return;
+    }
+
+    setBusySiteImageId(selectedSiteImageId);
+    setFeedback('');
+    try {
+      await replaceSiteImage(selectedSiteImageId, file);
+      setFeedback(t.imageSaved);
+    } catch (error) {
+      console.error('Unable to replace a site image in browser storage.', error);
+      setFeedback(error instanceof Error ? error.message : t.uploadFailed);
+    } finally {
+      setBusySiteImageId(null);
+      setSelectedSiteImageId(null);
+    }
+  };
+
+  const handleRestoreSiteImage = async (assetId: string) => {
+    setBusySiteImageId(assetId);
+    setFeedback('');
+    try {
+      await removeSiteImageReplacement(assetId);
+      setFeedback(t.imageRestored);
+    } catch (error) {
+      console.error('Unable to restore the original site image.', error);
+      setFeedback(error instanceof Error ? error.message : t.uploadFailed);
+    } finally {
+      setBusySiteImageId(null);
+    }
+  };
+
+  const handleTranslationUpdate = (path: string, value: string | null) => {
+    try {
+      updateTranslation(adminLanguage, path, value);
+      setFeedback(t.translationSaved);
+    } catch (error) {
+      console.error('Unable to save a site translation in browser storage.', error);
+      setFeedback(error instanceof Error ? error.message : t.saveError);
+    }
+  };
+
   const handleRemoveUploadedImage = (image: AdminMediaItem) => {
     const updatedImages = uploadedImages.filter((item) => item.id !== image.id);
     try {
@@ -509,7 +636,7 @@ export const AdminView: React.FC = () => {
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-3" aria-label={t.website}>
               <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#E5EAF1] bg-white p-0.5 shadow-sm dark:border-white/10">
-                <img src={logoImage} alt="Hamrah Tech" className="h-full w-full object-contain" />
+                <SiteImage src={logoImage} alt="Hamrah Tech" className="h-full w-full object-contain" />
               </span>
               <span>
                 <span className="block text-base font-black tracking-tight">Hamrah<span className="text-[#00BFA5]">Tech</span></span>
@@ -592,7 +719,7 @@ export const AdminView: React.FC = () => {
                 <div className="grid gap-4 sm:grid-cols-3">
                   {[
                     { label: t.pages, value: String(pageIds.length).padStart(2, '0'), note: t.localPreview, icon: <FileText size={19} />, color: 'bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' },
-                    { label: t.assets, value: String(mediaLibrary.length + uploadedImages.length).padStart(2, '0'), note: t.allMedia, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
+                    { label: t.assets, value: String(SITE_IMAGE_ASSETS.length).padStart(2, '0'), note: t.siteImages, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
                     { label: t.edits, value: String(pendingPageIds.size).padStart(2, '0'), note: t.content, icon: <FileText size={19} />, color: 'bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300' },
                   ].map((stat) => (
                     <div key={stat.label} className="rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A]">
@@ -662,11 +789,11 @@ export const AdminView: React.FC = () => {
                       <div className={`space-y-3 ${directionClass}`}>
                         <div className="flex items-center justify-between"><p className="text-xs font-extrabold">{t.featuredImage}</p><button onClick={() => openSection('media')} className="text-[10px] font-extrabold text-[#008F7D]">{t.chooseImage}</button></div>
                         <div className="overflow-hidden rounded-2xl border border-[#E7ECF2] bg-[#F4F7FA] dark:border-white/10 dark:bg-[#102B4D]">
-                          {selectedDraft.imageUrl ? <img src={selectedDraft.imageUrl} alt={t.featuredImage} className="h-52 w-full object-cover" /> : <div className="grid h-52 place-items-center text-xs font-semibold text-slate-400">{t.chooseImage}</div>}
+                          {selectedDraft.imageUrl ? <SiteImage src={selectedDraft.imageUrl} alt={t.featuredImage} className="h-52 w-full object-cover" /> : <div className="grid h-52 place-items-center text-xs font-semibold text-slate-400">{t.chooseImage}</div>}
                           {selectedDraft.imageUrl && <div className="p-3 text-[10px] font-semibold text-slate-400">{mediaLibrary.find((image) => image.url === selectedDraft.imageUrl)?.name ?? uploadedImages.find((image) => image.url === selectedDraft.imageUrl)?.name ?? t.uploaded}</div>}
                         </div>
                         <div className="grid grid-cols-3 gap-2">
-                          {mediaLibrary.slice(0, 3).map((image) => <button key={image.url} onClick={() => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], imageUrl: image.url } })); markPagePending(); }} className={`overflow-hidden rounded-xl border-2 transition ${selectedDraft.imageUrl === image.url ? 'border-[#00BFA5]' : 'border-transparent'}`}><img src={image.url} alt={image.name} className="h-16 w-full object-cover" /></button>)}
+                          {mediaLibrary.slice(0, 3).map((image) => <button key={image.url} onClick={() => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], imageUrl: image.url } })); markPagePending(); }} className={`overflow-hidden rounded-xl border-2 transition ${selectedDraft.imageUrl === image.url ? 'border-[#00BFA5]' : 'border-transparent'}`}><SiteImage src={image.url} alt={image.name} className="h-16 w-full object-cover" /></button>)}
                         </div>
                       </div>
                     </div>
@@ -713,7 +840,7 @@ export const AdminView: React.FC = () => {
                     {filteredMedia.map((image) => (
                       <article key={'id' in image ? image.id : image.url} className="group relative overflow-hidden rounded-2xl border border-[#E7ECF2] bg-white transition hover:-translate-y-1 hover:border-[#00BFA5]/50 hover:shadow-lg dark:border-white/10 dark:bg-[#0B1F3A]">
                         <button onClick={() => { setDrafts((current) => ({ ...current, [activePage]: { ...current[activePage], imageUrl: image.url } })); setActiveSection('content'); markPagePending(); }} className="block w-full text-start">
-                          <div className="relative h-48 overflow-hidden bg-slate-100 dark:bg-[#102B4D]"><img src={image.url} alt={image.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><span className="absolute bottom-3 left-3 rounded-lg bg-[#0B1F3A]/80 px-2.5 py-1.5 text-[9px] font-bold text-white backdrop-blur-sm">{image.category === 'uploaded' ? t.uploaded : image.category === 'Team' ? t.team : t.projects}</span></div>
+                          <div className="relative h-48 overflow-hidden bg-slate-100 dark:bg-[#102B4D]"><SiteImage src={image.url} alt={image.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><span className="absolute bottom-3 left-3 rounded-lg bg-[#0B1F3A]/80 px-2.5 py-1.5 text-[9px] font-bold text-white backdrop-blur-sm">{image.category === 'uploaded' ? t.uploaded : image.category === 'Team' ? t.team : t.projects}</span></div>
                           <div className="flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate text-xs font-extrabold">{image.name}</p><p className="mt-1 text-[10px] text-slate-400">{t.chooseImage}</p></div><ArrowUpRight size={16} className="shrink-0 text-[#008F7D]" /></div>
                         </button>
                         {'id' in image && <button type="button" onClick={() => handleRemoveUploadedImage(image)} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-white/95 text-red-600 shadow-md transition hover:bg-red-50 dark:bg-[#0B1F3A]/90 dark:text-red-300 dark:hover:bg-red-400/10" aria-label={`${t.removeMedia}: ${image.name}`} title={t.removeMedia}><Trash2 size={16} /></button>}
@@ -722,6 +849,113 @@ export const AdminView: React.FC = () => {
                   </div>
                 )}
                 <p className="rounded-xl bg-[#F6F8FB] px-4 py-3 text-[11px] leading-5 text-slate-500 dark:bg-white/[0.03] dark:text-slate-300">{t.draftNotice}</p>
+              </div>
+            )}
+
+            {activeSection === 'site-images' && (
+              <div className="space-y-6">
+                <div className={directionClass}>
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-[#00A991]">{t.siteImages}</p>
+                  <h1 className="mt-2 text-2xl font-black">{t.siteImagesTitle}</h1>
+                  <p className="mt-2 text-sm text-slate-500 dark:text-slate-300">{t.siteImagesIntro}</p>
+                </div>
+                <input ref={siteImageInputRef} type="file" accept="image/*" className="hidden" onChange={handleSiteImageUpload} />
+                {feedback && <p role="status" className="rounded-xl bg-[#E8F8F5] px-4 py-3 text-xs font-bold text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]">{feedback}</p>}
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {SITE_IMAGE_ASSETS.map((asset) => {
+                    const isBusy = busySiteImageId === asset.id;
+                    const isReplaced = Boolean(siteImageOverrides[asset.id]);
+                    return (
+                      <article key={asset.id} className="overflow-hidden rounded-2xl border border-[#E7ECF2] bg-white dark:border-white/10 dark:bg-[#0B1F3A]">
+                        <div className="h-48 bg-slate-100 dark:bg-[#102B4D]">
+                          <SiteImage src={asset.url} alt={asset.name} className="h-full w-full object-cover" />
+                        </div>
+                        <div className="space-y-3 p-4">
+                          <div className={`flex items-center justify-between gap-3 ${directionClass}`}>
+                            <h2 className="truncate text-sm font-extrabold" title={asset.name}>{asset.name}</h2>
+                            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-bold ${isReplaced ? 'bg-[#E8F8F5] text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' : 'bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400'}`}>
+                              {isReplaced ? t.uploaded : t.projects}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => {
+                                setSelectedSiteImageId(asset.id);
+                                siteImageInputRef.current?.click();
+                              }}
+                              className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F3A] px-3 py-2.5 text-[10px] font-extrabold text-white transition hover:bg-[#17375F] disabled:opacity-50 dark:bg-[#00BFA5] dark:text-[#061327] dark:hover:bg-[#00D7BB]"
+                            >
+                              <Upload size={14} />{isBusy ? t.saving : t.replaceImage}
+                            </button>
+                            {isReplaced && (
+                              <button type="button" disabled={isBusy} onClick={() => handleRestoreSiteImage(asset.id)} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-[10px] font-extrabold text-slate-600 transition hover:border-red-200 hover:text-red-600 disabled:opacity-50 dark:border-white/10 dark:text-slate-300 dark:hover:text-red-300">
+                                <Trash2 size={14} />{t.restoreImage}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+                <p className="rounded-xl bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">{t.imageStorageNotice}</p>
+              </div>
+            )}
+
+            {activeSection === 'translations' && (
+              <div className="space-y-6">
+                <div className={directionClass}>
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-[#00A991]">{t.translations}</p>
+                  <h1 className="mt-2 text-2xl font-black">{t.translations}</h1>
+                  <p className="mt-2 text-sm text-slate-500 dark:text-slate-300">{t.translationIntro}</p>
+                </div>
+                <div className="rounded-2xl border border-[#E7ECF2] bg-white p-4 dark:border-white/10 dark:bg-[#0B1F3A] sm:p-5">
+                  <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                    <label className="text-[10px] font-extrabold text-slate-500">
+                      {t.language}
+                      <select value={adminLanguage} onChange={(event) => setAdminLanguage(event.target.value as Language)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D] dark:text-white">
+                        <option value="en">English</option>
+                        <option value="prs">دری</option>
+                        <option value="pus">پښتو</option>
+                      </select>
+                    </label>
+                    <label className="text-[10px] font-extrabold text-slate-500">
+                      {t.translationCategory}
+                      <select value={translationCategory} onChange={(event) => setTranslationCategory(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D] dark:text-white">
+                        {translationCategories.map((category) => <option key={category} value={category}>{category}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                  <label className="relative mt-3 block">
+                    <Search size={15} className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-400 ${isRtl ? 'right-3' : 'left-3'}`} />
+                    <input type="search" value={translationSearch} onChange={(event) => setTranslationSearch(event.target.value)} placeholder={t.translationSearch} className={`w-full rounded-xl border border-slate-200 bg-white py-3 text-xs outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D] ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'}`} />
+                  </label>
+                </div>
+                {feedback && <p role="status" className="rounded-xl bg-[#E8F8F5] px-4 py-3 text-xs font-bold text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]">{feedback}</p>}
+                {filteredTranslationEntries.length === 0 ? (
+                  <p className="rounded-2xl border border-dashed border-[#C9D6E1] px-5 py-12 text-center text-sm font-semibold text-slate-400 dark:border-white/15">{t.noTranslations}</p>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredTranslationEntries.map((entry) => {
+                      const hasOverride = translationOverrides[adminLanguage]?.[entry.path] !== undefined;
+                      return (
+                        <div key={entry.path} className="rounded-2xl border border-[#E7ECF2] bg-white p-4 dark:border-white/10 dark:bg-[#0B1F3A]">
+                          <span className={`mb-2 flex items-center justify-between gap-3 text-[10px] font-extrabold text-slate-500 ${directionClass}`}>
+                            <span dir="ltr" className="truncate">{entry.path}</span>
+                            {hasOverride && <button type="button" onClick={() => handleTranslationUpdate(entry.path, null)} className="shrink-0 text-[#008F7D] hover:underline">{t.resetTranslation}</button>}
+                          </span>
+                          {entry.value.length > 140 ? (
+                            <textarea aria-label={entry.path} value={entry.value} rows={3} onChange={(event) => handleTranslationUpdate(entry.path, event.target.value)} className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm leading-6 outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D]" />
+                          ) : (
+                            <input aria-label={entry.path} value={entry.value} onChange={(event) => handleTranslationUpdate(entry.path, event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D]" />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 

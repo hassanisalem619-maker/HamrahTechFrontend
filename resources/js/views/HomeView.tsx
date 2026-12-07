@@ -3,6 +3,8 @@ import { useApp } from '../context/AppContext';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
 import { AnimatedCounter, formatLocalizedNumber } from '../components/AnimatedCounter';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'motion/react';
+import { SiteIcon, type SiteIconName } from '../components/SiteIcon';
+import { SiteImage } from '../components/SiteImage';
 import { readAdminPageContent } from '../API';
 
 // Local Image Imports
@@ -17,7 +19,7 @@ import collageDesignImg from '../assets/images/design_sketch.jpg';
 type ServiceTab = 'brand' | 'web' | 'seo' | 'ads' | 'social';
 
 interface StepCardProps {
-  step: { num: string; title: string; desc: string; icon: string };
+  step: { num: string; title: string; desc: string; icon: SiteIconName };
   index: number;
   isRtl: boolean;
 }
@@ -32,7 +34,7 @@ const StepCard: React.FC<StepCardProps> = ({ step, index, isRtl }) => {
         </div>
         <div className="flex items-center gap-4 mb-4">
           <div className="relative w-11 h-11 rounded-2xl bg-[#EFF4FF] dark:bg-white/5 border border-[#DCE9FF] dark:border-white/10 flex items-center justify-center text-[#0B1F3A] shadow-sm shrink-0">
-            <span className="material-symbols-outlined text-xl">{step.icon}</span>
+            <SiteIcon name={step.icon} className="text-xl" />
           </div>
           <div className="flex flex-col">
             <div className="text-[10px] font-black text-[#0B1F3A] mb-0.5 tracking-widest uppercase">
@@ -273,7 +275,7 @@ export const HomeView: React.FC = () => {
           title: t.servicesExplorer.brandTitle,
           desc: t.servicesExplorer.brandDesc,
           bullets: t.servicesExplorer.brandBullets,
-          icon: 'polyline',
+          icon: 'polyline' as const,
           chips: ['Logo design', 'Typography & Color Systems', 'Social Media Visuals', 'Marketing Creatives'],
         };
       case 'web':
@@ -281,7 +283,7 @@ export const HomeView: React.FC = () => {
           title: t.servicesExplorer.webTitle,
           desc: t.servicesExplorer.webDesc,
           bullets: t.servicesExplorer.webBullets,
-          icon: 'web',
+          icon: 'web' as const,
           chips: ['Vite & Next.js', 'High-Converting Layouts', 'UX/UI Engineering', 'Optimized Performance'],
         };
       case 'seo':
@@ -289,7 +291,7 @@ export const HomeView: React.FC = () => {
           title: t.servicesExplorer.seoTitle,
           desc: t.servicesExplorer.seoDesc,
           bullets: t.servicesExplorer.seoBullets,
-          icon: 'search',
+          icon: 'search' as const,
           chips: ['Google Rank Optimization', 'Keyword Strategy', 'Technical Audits', 'Local SEO & Maps'],
         };
       case 'ads':
@@ -297,7 +299,7 @@ export const HomeView: React.FC = () => {
           title: t.servicesExplorer.adsTitle,
           desc: t.servicesExplorer.adsDesc,
           bullets: t.servicesExplorer.adsBullets,
-          icon: 'campaign',
+          icon: 'campaign' as const,
           chips: ['Meta Ads Manager', 'Google Search Ads', 'Retargeting Funnels', 'A/B Creative Testing'],
         };
       case 'social':
@@ -305,7 +307,7 @@ export const HomeView: React.FC = () => {
           title: t.servicesExplorer.socialTitle,
           desc: t.servicesExplorer.socialDesc,
           bullets: t.servicesExplorer.socialBullets,
-          icon: 'forum',
+          icon: 'forum' as const,
           chips: ['Content Production', 'Audience Growth', 'Community Building', 'Analytics Reports'],
         };
     }
@@ -392,7 +394,7 @@ export const HomeView: React.FC = () => {
           {/* Centered H1: "Full-Service Digital Solutions To Get You More Leads & Growth" */}
           <ScrollReveal variant="fade-up" delay={0.1}>
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight leading-[1.1] mb-8 max-w-5xl">
-              {homeContent?.title || <>Full-Service <span className="bg-gradient-to-r from-[#0B1F3A] via-[#0B1F3A] to-[#00F5D4] bg-clip-text text-transparent">Digital Solutions</span> To Get You More Leads & Growth</>}
+              {homeContent?.title || <>Full-Service <span className="bg-gradient-to-r from-[#0B1F3A] via-[#0B1F3A] to-[#00F5D4] dark:from-[#00F5D4] dark:via-[#00D7BB] dark:to-[#00F5D4] bg-clip-text text-transparent">Digital Solutions</span> To Get You More Leads & Growth</>}
             </h1>
           </ScrollReveal>
 
@@ -404,7 +406,7 @@ export const HomeView: React.FC = () => {
           </ScrollReveal>
 
           {homeContent?.imageUrl && (
-            <img src={homeContent.imageUrl} alt={homeContent.title} className="mb-8 h-36 w-full max-w-sm rounded-2xl border border-slate-200 object-cover shadow-xl dark:border-white/10" />
+            <SiteImage src={homeContent.imageUrl} alt={homeContent.title} className="mb-8 h-36 w-full max-w-sm rounded-2xl border border-slate-200 object-cover shadow-xl dark:border-white/10" />
           )}
 
           {/* Pill Button "Get a Free Consultation" */}
@@ -435,7 +437,7 @@ export const HomeView: React.FC = () => {
               <div className="flex items-center gap-16 px-8 shrink-0">
                 {[1, 2, 3, 4, 5, 6].map((num) => (
                   <div key={`logo-1-${num}`} className="flex items-center gap-2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors cursor-pointer">
-                    <span className="material-symbols-outlined text-2xl">insights</span>
+                    <SiteIcon name="insights" className="text-2xl" />
                     <span className="font-mono font-bold tracking-widest text-xs uppercase">PARTNER_0{num}</span>
                   </div>
                 ))}
@@ -445,7 +447,7 @@ export const HomeView: React.FC = () => {
               <div className="flex items-center gap-16 px-8 shrink-0">
                 {[1, 2, 3, 4, 5, 6].map((num) => (
                   <div key={`logo-2-${num}`} className="flex items-center gap-2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors cursor-pointer">
-                    <span className="material-symbols-outlined text-2xl">insights</span>
+                    <SiteIcon name="insights" className="text-2xl" />
                     <span className="font-mono font-bold tracking-widest text-xs uppercase">PARTNER_0{num}</span>
                   </div>
                 ))}
@@ -480,7 +482,7 @@ export const HomeView: React.FC = () => {
               </div>
 
               {/* Founder Photo Background */}
-              <img
+              <SiteImage
                 src={founderImg}
                 alt={t.story.founderName}
                 className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
@@ -504,8 +506,8 @@ export const HomeView: React.FC = () => {
             
             {/* Section Eyebrow */}
             <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0B1F3A] shadow-[0_0_8px_#0B1F3A]" />
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#0B1F3A]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] shadow-[0_0_8px_#0B1F3A] dark:shadow-[0_0_8px_#00F5D4]" />
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">
                 {t.story.badge}
               </span>
             </div>
@@ -526,7 +528,7 @@ export const HomeView: React.FC = () => {
                 style={{ clipPath: clipPathValue }}
               >
                 {storyTitle.normal}
-                <span className="bg-gradient-to-r from-[#0B1F3A] to-[#0B1F3A] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#0B1F3A] to-[#0B1F3A] dark:from-[#00F5D4] dark:to-[#00F5D4] bg-clip-text text-transparent">
                   {storyTitle.highlight}
                 </span>
               </motion.span>
@@ -549,7 +551,7 @@ export const HomeView: React.FC = () => {
                 <div className="flex items-center gap-3">
                   {/* Circular Avatar */}
                   <div className="w-12 h-12 rounded-full overflow-hidden border border-white/10 shrink-0">
-                    <img
+                    <SiteImage
                       src={founderImg}
                       alt={t.story.founderName}
                       className="w-full h-full object-cover object-top"
@@ -584,10 +586,10 @@ export const HomeView: React.FC = () => {
                 {/* Tiny social icons */}
                 <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-xs self-end sm:self-center">
                   <a href="#about" className="hover:text-[#00F5D4] transition-colors">
-                    <span className="material-symbols-outlined text-base">alternate_email</span>
+                    <SiteIcon name="alternate_email" className="text-base" />
                   </a>
                   <a href="#about" className="hover:text-[#00F5D4] transition-colors">
-                    <span className="material-symbols-outlined text-base">share</span>
+                    <SiteIcon name="share" className="text-base" />
                   </a>
                 </div>
 
@@ -712,9 +714,7 @@ export const HomeView: React.FC = () => {
                   <div>
                     {/* Line-art Outlined Icon (top-left) */}
                     <div className="w-14 h-14 rounded-2xl border border-[#DCE9FF] dark:border-white/10 flex items-center justify-center text-[#00F5D4] bg-slate-50 dark:bg-white/5 mb-8">
-                      <span className="material-symbols-outlined text-3xl font-light">
-                        {currentService.icon}
-                      </span>
+                      <SiteIcon name={currentService.icon} className="text-3xl font-light" />
                     </div>
 
                     <h3 className="text-2xl font-bold text-[#0B1F3A] dark:text-white mb-4">
@@ -746,9 +746,7 @@ export const HomeView: React.FC = () => {
                       onClick={openConsultationModal}
                       className="inline-flex items-center gap-3.5 bg-[#0B1F3A] dark:bg-white/10 hover:bg-[#172B52] dark:hover:bg-white/20 text-white font-bold text-xs px-6 py-3.5 rounded-full transition shadow-lg cursor-pointer"
                     >
-                      <span className="material-symbols-outlined text-sm bg-[#00F5D4] text-black rounded-full p-0.5 flex items-center justify-center font-black">
-                        arrow_outward
-                      </span>
+                      <SiteIcon name="arrow_outward" className="text-sm bg-[#00F5D4] text-black rounded-full p-0.5 font-black" />
                       <span>{t.servicesExplorer.readMore}</span>
                     </button>
                   </div>
@@ -774,8 +772,8 @@ export const HomeView: React.FC = () => {
           {/* Centered Heading block with Scroll Reveal text-fill */}
           <ScrollReveal variant="fade-up" className="mb-20 text-center flex flex-col items-center">
             <div className="flex items-center gap-2 mb-4">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] shadow-[0_0_8px_#0B1F3A]" />
-              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] shadow-[0_0_8px_#0B1F3A] dark:shadow-[0_0_8px_#00F5D4]" />
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">
                 {isRtl ? 'استراتژی ما' : 'Our Strategy'}
               </span>
             </div>
@@ -804,7 +802,7 @@ export const HomeView: React.FC = () => {
 
           {/* Helper variables and arrays for step components */}
           {(() => {
-            const steps = [
+            const steps: Array<{ num: string; title: string; desc: string; icon: SiteIconName }> = [
               { num: '01', title: t.strategyGrid.c1Title, desc: t.strategyGrid.c1Desc, icon: 'groups' },
               { num: '02', title: t.strategyGrid.c2Title, desc: t.strategyGrid.c2Desc, icon: 'trending_up' },
               { num: '03', title: t.strategyGrid.c3Title, desc: t.strategyGrid.c3Desc, icon: 'tune' },
@@ -831,7 +829,7 @@ export const HomeView: React.FC = () => {
                       <div className="flex flex-col gap-4 animate-marquee-up py-1 shrink-0">
                         {[collageTeamImg, growthLeadImg, portfolioImg, collageTeamImg, growthLeadImg, portfolioImg].map((img, i) => (
                           <div key={i} className="w-full h-[110px] rounded-2xl overflow-hidden border border-slate-100 dark:border-white/5 shadow-inner shrink-0">
-                            <img src={img} alt="Hamrah Tech Studio" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                            <SiteImage src={img} alt="Hamrah Tech Studio" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                           </div>
                         ))}
                       </div>
@@ -842,7 +840,7 @@ export const HomeView: React.FC = () => {
                       <div className="flex flex-col gap-4 animate-marquee-down py-1 shrink-0">
                         {[insightsImg, techLeadImg, collageDesignImg, insightsImg, techLeadImg, collageDesignImg].map((img, i) => (
                           <div key={i} className="w-full h-[110px] rounded-2xl overflow-hidden border border-slate-100 dark:border-white/5 shadow-inner shrink-0">
-                            <img src={img} alt="Hamrah Tech Studio" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                            <SiteImage src={img} alt="Hamrah Tech Studio" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                           </div>
                         ))}
                       </div>
@@ -872,7 +870,7 @@ export const HomeView: React.FC = () => {
                       <div className="flex flex-col gap-4 animate-marquee-up py-2 shrink-0">
                         {[collageTeamImg, growthLeadImg, portfolioImg, collageTeamImg, growthLeadImg, portfolioImg].map((img, i) => (
                           <div key={i} className="w-full h-[145px] rounded-2xl overflow-hidden border border-slate-100 dark:border-white/5 shadow-inner shrink-0">
-                            <img src={img} alt="Hamrah Tech Studio" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                            <SiteImage src={img} alt="Hamrah Tech Studio" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                           </div>
                         ))}
                       </div>
@@ -883,7 +881,7 @@ export const HomeView: React.FC = () => {
                       <div className="flex flex-col gap-4 animate-marquee-down py-2 shrink-0">
                         {[insightsImg, techLeadImg, collageDesignImg, insightsImg, techLeadImg, collageDesignImg].map((img, i) => (
                           <div key={i} className="w-full h-[145px] rounded-2xl overflow-hidden border border-slate-100 dark:border-white/5 shadow-inner shrink-0">
-                            <img src={img} alt="Hamrah Tech Studio" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                            <SiteImage src={img} alt="Hamrah Tech Studio" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                           </div>
                         ))}
                       </div>
@@ -972,7 +970,7 @@ export const HomeView: React.FC = () => {
             </div>
             <div className="flex items-center gap-1 text-yellow-400">
               {[1, 2, 3, 4, 5].map((s) => (
-                <span key={s} className="material-symbols-outlined fill-1">star</span>
+                <SiteIcon key={s} name="star" className="fill-1" />
               ))}
             </div>
             <h4 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white">15 Google reviews</h4>
@@ -1009,7 +1007,7 @@ export const HomeView: React.FC = () => {
                   <div>
                     <div className="flex justify-between items-center mb-3">
                       <span className="text-xs font-extrabold text-[#0B1F3A] dark:text-white">{rev.name}</span>
-                      <span className="text-[10px] text-slate-500">2 weeks ago</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">2 weeks ago</span>
                     </div>
                     <div className="text-yellow-400 text-xs flex gap-0.5 mb-3">
                       ★★★★★
@@ -1020,7 +1018,7 @@ export const HomeView: React.FC = () => {
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#DCE9FF] dark:border-white/5 flex justify-between items-center">
                     <span className="text-[10px] font-mono tracking-widest text-[#00F5D4]">GOOGLE USER</span>
-                    <span className="material-symbols-outlined text-sm text-slate-500">check_circle</span>
+                    <SiteIcon name="check_circle" className="text-sm text-slate-500 dark:text-slate-400" />
                   </div>
                 </div>
               ))}
@@ -1039,7 +1037,7 @@ export const HomeView: React.FC = () => {
                   <div>
                     <div className="flex justify-between items-center mb-3">
                       <span className="text-xs font-extrabold text-white">{rev.name}</span>
-                      <span className="text-[10px] text-slate-500">2 weeks ago</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">2 weeks ago</span>
                     </div>
                     <div className="text-yellow-400 text-xs flex gap-0.5 mb-3">
                       ★★★★★
@@ -1050,7 +1048,7 @@ export const HomeView: React.FC = () => {
                   </div>
                   <div className="mt-4 pt-3 border-t border-white/5 flex justify-between items-center">
                     <span className="text-[10px] font-mono tracking-widest text-[#00F5D4]">GOOGLE USER</span>
-                    <span className="material-symbols-outlined text-sm text-slate-500">check_circle</span>
+                    <SiteIcon name="check_circle" className="text-sm text-slate-500 dark:text-slate-400" />
                   </div>
                 </div>
               ))}
@@ -1210,7 +1208,7 @@ export const HomeView: React.FC = () => {
                     className="absolute w-[220px] h-[310px] sm:w-[270px] sm:h-[370px] rounded-[28px] overflow-hidden border border-white/10 shadow-2xl bg-zinc-900 cursor-pointer group"
                   >
                     {/* Portrait Photo fills the card */}
-                    <img
+                    <SiteImage
                       src={member.img}
                       alt={member.name}
                       className="w-full h-full object-cover object-top transition-all duration-500 group-hover:scale-105"
@@ -1362,9 +1360,7 @@ export const HomeView: React.FC = () => {
                   type="submit"
                   className="w-full py-4 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] font-bold text-sm rounded-full shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all"
                 >
-                  <span className="material-symbols-outlined text-sm bg-white/10 rounded-full p-0.5 flex items-center justify-center">
-                    arrow_outward
-                  </span>
+                  <SiteIcon name="arrow_outward" className="text-sm bg-white/10 rounded-full p-0.5" />
                   <span>Submit now</span>
                 </button>
               </form>
@@ -1374,7 +1370,7 @@ export const HomeView: React.FC = () => {
           {/* Right Column: FAQ Accordion list */}
           <div className="lg:col-span-7 flex flex-col items-start space-y-6">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#00BFA5] dark:bg-[#00F5D4]" />
               <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 {t.faqs.badge}
               </span>
@@ -1384,9 +1380,9 @@ export const HomeView: React.FC = () => {
               Learn more from FAQs
             </h2>
 
-            {/* Category tabs with underlined orange active state */}
+            {/* Category tabs use the brand color for the active state */}
             <div className="flex border-b border-[#DCE9FF] dark:border-white/10 w-full mb-8">
-              <button className="px-4 py-2.5 text-xs font-bold text-[#0B1F3A] dark:text-white uppercase tracking-widest border-b-2 border-[#0B1F3A] transition-all cursor-pointer">
+              <button className="px-4 py-2.5 text-xs font-bold text-[#0B1F3A] dark:text-white uppercase tracking-widest border-b-2 border-[#0B1F3A] dark:border-[#00F5D4] transition-all cursor-pointer">
                 General Ask
               </button>
             </div>
@@ -1409,7 +1405,7 @@ export const HomeView: React.FC = () => {
                       className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
                     >
                       <div className="flex items-center gap-4">
-                        <span className="text-xs font-mono font-bold text-slate-500">
+                        <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
                           {formatLocalizedNumber(idx + 1, language, 0).padStart(2, '0')}
                         </span>
                         <span className="text-sm font-bold text-[#0B1F3A] dark:text-white">{faq.q}</span>
@@ -1417,7 +1413,7 @@ export const HomeView: React.FC = () => {
                       <span className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform ${
                         isOpen ? 'bg-[#0B1F3A] text-white rotate-45' : 'bg-white/5 text-slate-400'
                       }`}>
-                        <span className="material-symbols-outlined text-base">add</span>
+                        <SiteIcon name="add" className="text-base" />
                       </span>
                     </button>
 
@@ -1453,7 +1449,7 @@ export const HomeView: React.FC = () => {
             {/* Brand Block */}
             <div className="lg:col-span-5 space-y-4 text-left">
               <span className="text-2xl font-black tracking-tight text-[#0B1F3A] dark:text-white flex items-center gap-1">
-                Hamrah<span className="text-[#0B1F3A] dark:text-[#0B1F3A]">Tech</span>
+                Hamrah<span className="text-[#0B1F3A] dark:text-[#00F5D4]">Tech</span>
               </span>
               <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed max-w-sm">
                 A highly premium, full-service digital agency delivering high-performance web engineering and localized conversion marketing strategy.
@@ -1498,7 +1494,7 @@ export const HomeView: React.FC = () => {
                     title={social}
                     className="w-10 h-10 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-[#00F5D4] hover:text-[#00F5D4] text-slate-800 dark:text-white flex items-center justify-center transition-all cursor-pointer shadow-md hover:scale-105"
                   >
-                    <span className="material-symbols-outlined text-sm">alternate_email</span>
+                    <SiteIcon name="alternate_email" className="text-sm" />
                   </button>
                 ))}
               </div>
@@ -1510,7 +1506,7 @@ export const HomeView: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-8 border-b border-slate-100 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400 font-semibold text-left">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-[#00BFA5] dark:text-[#00F5D4]">
-                <span className="material-symbols-outlined text-sm">location_on</span>
+                <SiteIcon name="location_on" className="text-sm" />
               </div>
               <div>
                 <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">Office Address</p>
@@ -1520,7 +1516,7 @@ export const HomeView: React.FC = () => {
 
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-[#00BFA5] dark:text-[#00F5D4]">
-                <span className="material-symbols-outlined text-sm">support_agent</span>
+                <SiteIcon name="support_agent" className="text-sm" />
               </div>
               <div>
                 <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">24/7 Support</p>
@@ -1530,7 +1526,7 @@ export const HomeView: React.FC = () => {
 
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-[#00BFA5] dark:text-[#00F5D4]">
-                <span className="material-symbols-outlined text-sm">schedule</span>
+                <SiteIcon name="schedule" className="text-sm" />
               </div>
               <div>
                 <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">Business Hours</p>

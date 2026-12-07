@@ -3,6 +3,8 @@ import { useApp } from '../context/AppContext';
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
 import { Footer } from '../components/Footer';
+import { SiteIcon } from '../components/SiteIcon';
+import { SiteImage } from '../components/SiteImage';
 import { readAdminPageContent } from '../API';
 
 // Image Assets
@@ -604,8 +606,8 @@ export const ServicesView: React.FC = () => {
           
           <ScrollReveal variant="fade-up" className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
             <div className="flex items-center gap-2 mb-2 md:mb-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] shadow-[0_0_8px_#0B1F3A]" />
-              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] shadow-[0_0_8px_#0B1F3A] dark:shadow-[0_0_8px_#00F5D4]" />
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">
                 {curContent.ourServices}
               </span>
             </div>
@@ -616,7 +618,7 @@ export const ServicesView: React.FC = () => {
 
           {servicesDraft && (servicesDraft.imageUrl || servicesDraft.description) && (
             <div className={`mb-10 flex flex-col gap-5 rounded-3xl border border-[#DCE9FF] bg-white/70 p-5 dark:border-white/10 dark:bg-[#0B1F3A]/60 sm:flex-row sm:items-center ${isRtl ? 'text-right' : 'text-left'}`}>
-              {servicesDraft.imageUrl && <img src={servicesDraft.imageUrl} alt={servicesDraft.title} className="h-36 w-full rounded-2xl object-cover sm:w-56" />}
+              {servicesDraft.imageUrl && <SiteImage src={servicesDraft.imageUrl} alt={servicesDraft.title} className="h-36 w-full rounded-2xl object-cover sm:w-56" />}
               {servicesDraft.description && <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{servicesDraft.description}</p>}
             </div>
           )}
@@ -674,7 +676,7 @@ export const ServicesView: React.FC = () => {
                       className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-extrabold transition-all border shrink-0 ${
                         isActive
                           ? 'bg-[#0B1F3A] dark:bg-[#00F5D4] text-white dark:text-[#0B1F3A] border-transparent shadow-lg'
-                          : 'bg-white dark:bg-[#0B1F3A] text-slate-600 dark:text-slate-400 border-[#DCE9FF] dark:border-white/10 hover:text-white'
+                          : 'bg-white dark:bg-[#0B1F3A] text-slate-600 dark:text-slate-400 border-[#DCE9FF] dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-[#0B1F3A] dark:hover:text-white'
                       }`}
                     >
                       <span className="font-mono">{service.number}</span>
@@ -740,9 +742,7 @@ export const ServicesView: React.FC = () => {
                       onClick={openConsultationModal}
                       className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] font-extrabold text-xs transition duration-300 shadow-lg cursor-pointer transform hover:scale-[1.02] active:scale-[0.98]"
                     >
-                      <span className="material-symbols-outlined text-[10px] bg-white/20 rounded-full p-1 flex items-center justify-center font-black">
-                        arrow_outward
-                      </span>
+                      <SiteIcon name="arrow_outward" className="text-[10px] bg-white/20 rounded-full p-1 font-black" />
                       <span>{curContent.readMore}</span>
                     </button>
                     
@@ -771,8 +771,8 @@ export const ServicesView: React.FC = () => {
           
           <ScrollReveal variant="fade-up" className="text-center max-w-2xl mb-20">
             <div className="flex items-center justify-center gap-2 mb-4">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] shadow-[0_0_8px_#0B1F3A]" />
-              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] shadow-[0_0_8px_#0B1F3A] dark:shadow-[0_0_8px_#00F5D4]" />
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">
                 {curContent.stepsEyebrow}
               </span>
             </div>
@@ -810,20 +810,20 @@ export const ServicesView: React.FC = () => {
                         className="group"
                       >
                         <motion.div
-                          whileInView={{ borderColor: "#0B1F3A", boxShadow: "0 0 25px rgba(255, 87, 34, 0.12)" }}
+                          whileInView={{ borderColor: "#00BFA5", boxShadow: "0 0 25px rgba(0, 191, 165, 0.12)" }}
                           viewport={{ once: false, amount: 0.6 }}
                           transition={{ duration: 0.4 }}
                           className="bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 p-6 sm:p-8 rounded-3xl relative transition-colors duration-300 shadow-xl"
                         >
-                          <div className={`absolute top-4 ${isRtl ? 'left-4' : 'right-4'} bg-slate-100 dark:bg-black/50 text-[10px] font-extrabold px-3 py-1 rounded-full text-[#0B1F3A] border border-[#0B1F3A]/20 shadow-sm uppercase`}>
+                          <div className={`absolute top-4 ${isRtl ? 'left-4' : 'right-4'} bg-slate-100 dark:bg-[#00F5D4]/10 text-[10px] font-extrabold px-3 py-1 rounded-full text-[#0B1F3A] dark:text-[#00F5D4] border border-[#0B1F3A]/20 dark:border-[#00F5D4]/20 shadow-sm uppercase`}>
                             {stepItem.duration}
                           </div>
 
-                          <span className="text-[10px] font-mono font-black text-[#0B1F3A] tracking-wider block mb-2">
+                          <span className="text-[10px] font-mono font-black text-[#0B1F3A] dark:text-[#00F5D4] tracking-wider block mb-2">
                             {stepItem.stepNum} {stepItem.phase}
                           </span>
                           
-                          <h3 className="text-base sm:text-lg font-black text-[#0B1F3A] dark:text-white mb-2 group-hover:text-[#0B1F3A] transition-colors">
+                          <h3 className="text-base sm:text-lg font-black text-[#0B1F3A] dark:text-white mb-2 group-hover:text-[#0B1F3A] dark:group-hover:text-[#00F5D4] transition-colors">
                             {stepItem.subtitle}
                           </h3>
                           
@@ -866,8 +866,8 @@ export const ServicesView: React.FC = () => {
           <ScrollReveal variant="fade-up" className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
             <div className="max-w-2xl">
               <div className="flex items-center gap-2 mb-4">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] shadow-[0_0_8px_#0B1F3A]" />
-                <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] shadow-[0_0_8px_#0B1F3A] dark:shadow-[0_0_8px_#00F5D4]" />
+                <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">
                   {curContent.portfolioEyebrow}
                 </span>
               </div>
@@ -885,18 +885,14 @@ export const ServicesView: React.FC = () => {
                 className="w-12 h-12 rounded-full border border-slate-300 dark:border-white/10 hover:border-[#0B1F3A] hover:text-[#0B1F3A] bg-white dark:bg-[#0B1F3A] text-[#0B1F3A] dark:text-white flex items-center justify-center transition-all cursor-pointer shadow-md transform active:scale-95"
                 aria-label="Scroll left"
               >
-                <span className="material-symbols-outlined text-lg">
-                  {isRtl ? 'arrow_forward' : 'arrow_back'}
-                </span>
+                <SiteIcon name={isRtl ? 'arrow_forward' : 'arrow_back'} className="text-lg" />
               </button>
               <button
                 onClick={() => scrollPortfolio('right')}
                 className="w-12 h-12 rounded-full border border-slate-300 dark:border-white/10 hover:border-[#0B1F3A] hover:text-[#0B1F3A] bg-white dark:bg-[#0B1F3A] text-[#0B1F3A] dark:text-white flex items-center justify-center transition-all cursor-pointer shadow-md transform active:scale-95"
                 aria-label="Scroll right"
               >
-                <span className="material-symbols-outlined text-lg">
-                  {isRtl ? 'arrow_back' : 'arrow_forward'}
-                </span>
+                <SiteIcon name={isRtl ? 'arrow_back' : 'arrow_forward'} className="text-lg" />
               </button>
             </div>
           </ScrollReveal>
@@ -912,7 +908,7 @@ export const ServicesView: React.FC = () => {
                 className="w-[320px] sm:w-[360px] shrink-0 snap-start bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 rounded-3xl overflow-hidden flex flex-col justify-between group shadow-xl transition duration-300"
               >
                 <div className="h-52 w-full relative overflow-hidden bg-slate-200 dark:bg-slate-900">
-                  <img
+                  <SiteImage
                     src={project.img}
                     alt={project.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -933,7 +929,7 @@ export const ServicesView: React.FC = () => {
                     <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-extrabold block mb-1">
                       {project.subtitle}
                     </span>
-                    <h3 className="text-lg sm:text-xl font-black text-[#0B1F3A] dark:text-white mb-4 group-hover:text-[#0B1F3A] transition-colors">
+                    <h3 className="text-lg sm:text-xl font-black text-[#0B1F3A] dark:text-white mb-4 group-hover:text-[#0B1F3A] dark:group-hover:text-[#00F5D4] transition-colors">
                       {project.title}
                     </h3>
                     
@@ -950,12 +946,10 @@ export const ServicesView: React.FC = () => {
                   <div className="pt-4 border-t border-slate-200 dark:border-white/5 flex items-center justify-between">
                     <button
                       onClick={openConsultationModal}
-                      className="inline-flex items-center gap-2 text-xs font-black text-[#0B1F3A] hover:underline cursor-pointer group/btn"
+                      className="inline-flex items-center gap-2 text-xs font-black text-[#0B1F3A] dark:text-[#00F5D4] hover:underline cursor-pointer group/btn"
                     >
                       <span>{curContent.portfolioCaseBtn}</span>
-                      <span className="material-symbols-outlined text-xs group-hover/btn:translate-x-1 transition-transform">
-                        {isRtl ? 'arrow_back' : 'arrow_forward'}
-                      </span>
+                      <SiteIcon name={isRtl ? 'arrow_back' : 'arrow_forward'} className="text-xs group-hover/btn:translate-x-1 transition-transform" />
                     </button>
                   </div>
                 </div>
@@ -977,8 +971,8 @@ export const ServicesView: React.FC = () => {
           <ScrollReveal variant="fade-up" className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] shadow-[0_0_8px_#0B1F3A]" />
-                <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3A] dark:bg-[#00F5D4] shadow-[0_0_8px_#0B1F3A] dark:shadow-[0_0_8px_#00F5D4]" />
+                <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">
                   {curContent.insightsEyebrow}
                 </span>
               </div>
@@ -992,9 +986,7 @@ export const ServicesView: React.FC = () => {
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white dark:bg-[#0B1F3A] border border-slate-300 dark:border-white/10 hover:border-[#0B1F3A] hover:text-[#0B1F3A] text-[#0B1F3A] dark:text-white font-extrabold text-xs transition self-start md:self-auto shadow-md"
             >
               <span>{curContent.viewAllBtn}</span>
-              <span className="material-symbols-outlined text-xs">
-                arrow_outward
-              </span>
+              <SiteIcon name="arrow_outward" className="text-xs" />
             </button>
           </ScrollReveal>
 
@@ -1006,7 +998,7 @@ export const ServicesView: React.FC = () => {
               >
                 <div>
                   <div className="h-48 w-full relative overflow-hidden bg-slate-200 dark:bg-neutral-900">
-                    <img
+                    <SiteImage
                       src={article.img}
                       alt={article.title}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -1022,7 +1014,7 @@ export const ServicesView: React.FC = () => {
                     <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-extrabold block mb-2">
                       {article.date}
                     </span>
-                    <h3 className="text-base sm:text-lg font-black text-[#0B1F3A] dark:text-white mb-3 leading-snug group-hover:text-[#0B1F3A] transition-colors">
+                    <h3 className="text-base sm:text-lg font-black text-[#0B1F3A] dark:text-white mb-3 leading-snug group-hover:text-[#0B1F3A] dark:group-hover:text-[#00F5D4] transition-colors">
                       {article.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-light line-clamp-3">
@@ -1034,12 +1026,10 @@ export const ServicesView: React.FC = () => {
                 <div className="px-6 pb-6 pt-2">
                   <button
                     onClick={openConsultationModal}
-                    className="inline-flex items-center gap-2 text-xs font-black text-slate-600 dark:text-slate-300 hover:text-[#0B1F3A] transition-colors cursor-pointer group/item"
+                    className="inline-flex items-center gap-2 text-xs font-black text-slate-600 dark:text-slate-300 hover:text-[#0B1F3A] dark:hover:text-[#00F5D4] transition-colors cursor-pointer group/item"
                   >
                     <span>{curContent.readMore}</span>
-                    <span className="material-symbols-outlined text-sm transform transition-transform group-hover/item:rotate-45 text-[#0B1F3A]">
-                      arrow_outward
-                    </span>
+                    <SiteIcon name="arrow_outward" className="text-sm transform transition-transform group-hover/item:rotate-45 text-[#0B1F3A] dark:text-[#00F5D4]" />
                   </button>
                 </div>
 

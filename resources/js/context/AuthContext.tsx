@@ -47,6 +47,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
+    if (import.meta.env.DEV && import.meta.env.VITE_FRONTEND_ONLY === 'true') {
+      setStatus('unauthenticated');
+      return;
+    }
+
     void refreshUser();
   }, [refreshUser]);
 

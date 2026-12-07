@@ -1,0 +1,1 @@
+var e=`/assets/tech_lead-bn0iicOa.jpg`;export{e as t};

@@ -5,6 +5,7 @@ import { useApp } from '../context/AppContext';
 import { ApiRequestError } from '../API';
 import { useAuth, hasAdminAccess } from '../context/AuthContext';
 import logoImage from '../assets/images/logo.jpg';
+import { SiteImage } from '../components/SiteImage';
 
 interface LoginLocationState {
   from?: { pathname?: string };
@@ -111,7 +112,7 @@ export const LoginView: React.FC = () => {
 
       <section className="relative w-full max-w-[440px] rounded-[28px] border border-[#DCE5ED] bg-white/95 p-7 shadow-[0_30px_90px_-40px_rgba(11,31,58,0.35)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1F3A]/95 sm:p-10">
         <div className="mx-auto mb-7 grid h-16 w-16 place-items-center overflow-hidden rounded-2xl border border-[#E6ECF1] bg-white p-2 shadow-lg dark:border-white/10 dark:bg-white/5">
-          <img src={logoImage} alt="Hamrah Tech" className="h-full w-full object-contain" />
+          <SiteImage src={logoImage} alt="Hamrah Tech" className="h-full w-full object-contain" />
         </div>
         <div className="text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F8F5] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]"><ShieldCheck size={13} />{copy.eyebrow}</span>

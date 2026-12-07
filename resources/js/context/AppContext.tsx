@@ -1,6 +1,17 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Language, translations, TranslationSchema } from '../i18n/translations';
+import {
+  applyTranslationOverrides,
+  deleteSiteImageOverride,
+  getTranslationEntries,
+  getSiteImageId,
+  readSiteImageOverrides,
+  readTranslationOverrides,
+  saveTranslationOverrides,
+  TranslationOverrides,
+  writeSiteImageOverride,
+} from '../siteContent';
 
 export type PageView = 'home' | 'about-us' | 'services' | 'gallery' | 'faqs' | 'contact';
 export type ThemeMode = 'dark' | 'light';
@@ -14,6 +25,12 @@ interface AppContextType {
   currentPage: PageView;
   setCurrentPage: (page: PageView) => void;
   t: TranslationSchema;
+  translationOverrides: TranslationOverrides;
+  updateTranslation: (language: Language, path: string, value: string | null) => void;
+  siteImageOverrides: Record<string, string>;
+  replaceSiteImage: (assetId: string, image: File) => Promise<void>;
+  removeSiteImageReplacement: (assetId: string) => Promise<void>;
+  resolveSiteImage: (source: string) => string;
   isRtl: boolean;
   isConsultationModalOpen: boolean;
   openConsultationModal: () => void;
@@ -26,6 +43,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [language, setLanguageState] = useState<Language>('en');
   const [theme, setThemeState] = useState<ThemeMode>('light');
   const [isConsultationModalOpen, setIsConsultationModalOpen] = useState(false);
+  const [translationOverrides, setTranslationOverrides] = useState<TranslationOverrides>(readTranslationOverrides);
+  const [siteImageOverrides, setSiteImageOverrides] = useState<Record<string, string>>({});
+  const siteImageUrls = useRef<string[]>([]);
+  const isMounted = useRef(false);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -52,6 +73,53 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const isRtl = language === 'prs' || language === 'pus';
+  const t = useMemo(
+    () => applyTranslationOverrides(translations[language], translationOverrides[language]),
+    [language, translationOverrides],
+  );
+
+  const updateTranslation = useCallback((targetLanguage: Language, path: string, value: string | null) => {
+    if (!getTranslationEntries(translations[targetLanguage]).some((entry) => entry.path === path)) {
+      throw new Error(`Unknown translation path: ${path}`);
+    }
+
+    const updatedOverrides: TranslationOverrides = {
+      ...translationOverrides,
+      [targetLanguage]: { ...translationOverrides[targetLanguage] },
+    };
+
+    if (value === null) delete updatedOverrides[targetLanguage][path];
+    else updatedOverrides[targetLanguage][path] = value;
+
+    saveTranslationOverrides(updatedOverrides);
+    setTranslationOverrides(updatedOverrides);
+  }, [translationOverrides]);
+
+  const reloadSiteImageOverrides = useCallback(async () => {
+    const blobs = await readSiteImageOverrides();
+    if (!isMounted.current) return;
+    const imageUrls = Object.fromEntries(
+      Object.entries(blobs).map(([assetId, blob]) => [assetId, URL.createObjectURL(blob)]),
+    );
+    siteImageUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    siteImageUrls.current = Object.values(imageUrls);
+    setSiteImageOverrides(imageUrls);
+  }, []);
+
+  const replaceSiteImage = useCallback(async (assetId: string, image: File) => {
+    await writeSiteImageOverride(assetId, image);
+    await reloadSiteImageOverrides();
+  }, [reloadSiteImageOverrides]);
+
+  const removeSiteImageReplacement = useCallback(async (assetId: string) => {
+    await deleteSiteImageOverride(assetId);
+    await reloadSiteImageOverrides();
+  }, [reloadSiteImageOverrides]);
+
+  const resolveSiteImage = useCallback((source: string) => {
+    const assetId = getSiteImageId(source);
+    return assetId ? siteImageOverrides[assetId] ?? source : source;
+  }, [siteImageOverrides]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
@@ -97,7 +165,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setTheme('light');
   }, []);
 
-  const t = translations[language];
+  useEffect(() => {
+    isMounted.current = true;
+
+    const handleTranslationStorage = (event: StorageEvent) => {
+      if (event.key === 'hamrah-site-translations') setTranslationOverrides(readTranslationOverrides());
+    };
+
+    void reloadSiteImageOverrides().catch((error: unknown) => {
+      console.error('Unable to load site image replacements from browser storage.', error);
+    });
+    window.addEventListener('storage', handleTranslationStorage);
+    return () => {
+      isMounted.current = false;
+      window.removeEventListener('storage', handleTranslationStorage);
+      siteImageUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      siteImageUrls.current = [];
+    };
+  }, [reloadSiteImageOverrides]);
 
   return (
     <AppContext.Provider
@@ -110,6 +195,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         currentPage,
         setCurrentPage,
         t,
+        translationOverrides,
+        updateTranslation,
+        siteImageOverrides,
+        replaceSiteImage,
+        removeSiteImageReplacement,
+        resolveSiteImage,
         isRtl,
         isConsultationModalOpen,
         openConsultationModal: () => setIsConsultationModalOpen(true),
