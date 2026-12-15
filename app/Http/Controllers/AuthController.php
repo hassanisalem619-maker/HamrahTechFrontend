@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ChangePasswordRequest;
-use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\LoginRequest;
-use App\Models\User;
+use App\Http\Requests\RegisterRequest;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -108,9 +108,9 @@ class AuthController extends Controller
         $user = User::where('email', $validated['email'])->first();
 
         if (
-            !$user ||
-            !Hash::check($validated['password'], $user->password) ||
-            !$user->is_active
+            ! $user ||
+            ! Hash::check($validated['password'], $user->password) ||
+            ! $user->is_active
         ) {
             return response()->json([
                 'success' => false,
@@ -118,17 +118,14 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $token = $user->createToken(
-            $validated['device_name'] ?? 'API Client'
-        )->plainTextToken;
+        Auth::login($user);
+        $request->session()->regenerate();
 
         return response()->json([
             'success' => true,
             'message' => 'Login successful.',
             'data' => [
                 'user' => $user->load('roles'),
-                'token' => $token,
-                'token_type' => 'Bearer',
             ],
         ], 200);
     }
@@ -136,7 +133,9 @@ class AuthController extends Controller
     // API logout
     public function apiLogout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return response()->json([
             'success' => true,

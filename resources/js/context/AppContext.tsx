@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Language, translations, TranslationSchema } from '../i18n/translations';
+import { publicApi } from '../API';
 import {
   applyTranslationOverrides,
   deleteSiteImageOverride,
@@ -15,6 +16,8 @@ import {
 
 export type PageView = 'home' | 'about-us' | 'services' | 'gallery' | 'faqs' | 'contact';
 export type ThemeMode = 'dark' | 'light';
+
+type ApiTranslationOverrides = Record<string, Record<string, string>>;
 
 interface AppContextType {
   language: Language;
@@ -39,27 +42,81 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+// Convert the API translation response into valid frontend translation paths.
+function extractApiTranslationOverrides(
+  data: unknown,
+  language: Language,
+): Record<string, string> {
+  const validPaths = new Set(
+    getTranslationEntries(translations[language]).map((entry) => entry.path),
+  );
+
+  const overrides: Record<string, string> = {};
+
+  const visit = (value: unknown, prefix = ''): void => {
+    if (typeof value === 'string') {
+      if (prefix && validPaths.has(prefix)) {
+        overrides[prefix] = value;
+      }
+      return;
+    }
+
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => {
+        visit(item, prefix ? `${prefix}.${index}` : String(index));
+      });
+      return;
+    }
+
+    if (typeof value !== 'object' || value === null) {
+      return;
+    }
+
+    Object.entries(value).forEach(([key, child]) => {
+      const path = prefix ? `${prefix}.${key}` : key;
+      visit(child, path);
+    });
+  };
+
+  visit(data);
+
+  return overrides;
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>('en');
   const [theme, setThemeState] = useState<ThemeMode>('light');
   const [isConsultationModalOpen, setIsConsultationModalOpen] = useState(false);
-  const [translationOverrides, setTranslationOverrides] = useState<TranslationOverrides>(readTranslationOverrides);
+
+  const [translationOverrides, setTranslationOverrides] =
+    useState<TranslationOverrides>(readTranslationOverrides);
+
+  const [apiTranslationOverrides, setApiTranslationOverrides] =
+    useState<ApiTranslationOverrides>({
+      en: {},
+      prs: {},
+      pus: {},
+    });
+
   const [siteImageOverrides, setSiteImageOverrides] = useState<Record<string, string>>({});
+
   const siteImageUrls = useRef<string[]>([]);
   const isMounted = useRef(false);
 
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Derive current page from URL path
+  // Derive current page from URL path.
   const getPageFromPath = (path: string): PageView => {
     const cleanPath = path.replace(/^\//, '');
+
     if (!cleanPath || cleanPath === 'home') return 'home';
     if (cleanPath === 'about-us' || cleanPath === 'about') return 'about-us';
     if (cleanPath === 'services' || cleanPath === 'our-services') return 'services';
     if (cleanPath === 'gallery' || cleanPath === 'products') return 'gallery';
     if (cleanPath === 'faqs' || cleanPath === 'faq') return 'faqs';
     if (cleanPath === 'contact') return 'contact';
+
     return 'home';
   };
 
@@ -67,87 +124,164 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setCurrentPage = (page: PageView) => {
     const targetPath = page === 'home' ? '/' : `/${page}`;
+
     if (location.pathname !== targetPath) {
       navigate(targetPath);
     }
   };
 
   const isRtl = language === 'prs' || language === 'pus';
+
+  // Local browser overrides take priority over backend translations.
   const t = useMemo(
-    () => applyTranslationOverrides(translations[language], translationOverrides[language]),
-    [language, translationOverrides],
+    () =>
+      applyTranslationOverrides(translations[language], {
+        ...apiTranslationOverrides[language],
+        ...translationOverrides[language],
+      }),
+    [language, apiTranslationOverrides, translationOverrides],
   );
 
-  const updateTranslation = useCallback((targetLanguage: Language, path: string, value: string | null) => {
-    if (!getTranslationEntries(translations[targetLanguage]).some((entry) => entry.path === path)) {
-      throw new Error(`Unknown translation path: ${path}`);
-    }
+  const updateTranslation = useCallback(
+    (targetLanguage: Language, path: string, value: string | null) => {
+      if (
+        !getTranslationEntries(translations[targetLanguage]).some(
+          (entry) => entry.path === path,
+        )
+      ) {
+        throw new Error(`Unknown translation path: ${path}`);
+      }
 
-    const updatedOverrides: TranslationOverrides = {
-      ...translationOverrides,
-      [targetLanguage]: { ...translationOverrides[targetLanguage] },
+      const updatedOverrides: TranslationOverrides = {
+        ...translationOverrides,
+        [targetLanguage]: { ...translationOverrides[targetLanguage] },
+      };
+
+      if (value === null) {
+        delete updatedOverrides[targetLanguage][path];
+      } else {
+        updatedOverrides[targetLanguage][path] = value;
+      }
+
+      saveTranslationOverrides(updatedOverrides);
+      setTranslationOverrides(updatedOverrides);
+    },
+    [translationOverrides],
+  );
+
+  // Load public translations from the Laravel backend whenever the language changes.
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadApiTranslations = async () => {
+      try {
+        const response = await publicApi.translations(language);
+
+        const overrides = extractApiTranslationOverrides(response, language);
+
+        if (!cancelled) {
+          setApiTranslationOverrides((previous) => ({
+            ...previous,
+            [language]: overrides,
+          }));
+        }
+      } catch (error: unknown) {
+        if (!cancelled) {
+          console.warn(
+            `Unable to load ${language} translations from the backend. Using local translations.`,
+            error,
+          );
+        }
+      }
     };
 
-    if (value === null) delete updatedOverrides[targetLanguage][path];
-    else updatedOverrides[targetLanguage][path] = value;
+    void loadApiTranslations();
 
-    saveTranslationOverrides(updatedOverrides);
-    setTranslationOverrides(updatedOverrides);
-  }, [translationOverrides]);
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
 
   const reloadSiteImageOverrides = useCallback(async () => {
     const blobs = await readSiteImageOverrides();
+
     if (!isMounted.current) return;
+
     const imageUrls = Object.fromEntries(
-      Object.entries(blobs).map(([assetId, blob]) => [assetId, URL.createObjectURL(blob)]),
+      Object.entries(blobs).map(([assetId, blob]) => [
+        assetId,
+        URL.createObjectURL(blob),
+      ]),
     );
+
     siteImageUrls.current.forEach((url) => URL.revokeObjectURL(url));
     siteImageUrls.current = Object.values(imageUrls);
+
     setSiteImageOverrides(imageUrls);
   }, []);
 
-  const replaceSiteImage = useCallback(async (assetId: string, image: File) => {
-    await writeSiteImageOverride(assetId, image);
-    await reloadSiteImageOverrides();
-  }, [reloadSiteImageOverrides]);
+  const replaceSiteImage = useCallback(
+    async (assetId: string, image: File) => {
+      await writeSiteImageOverride(assetId, image);
+      await reloadSiteImageOverrides();
+    },
+    [reloadSiteImageOverrides],
+  );
 
-  const removeSiteImageReplacement = useCallback(async (assetId: string) => {
-    await deleteSiteImageOverride(assetId);
-    await reloadSiteImageOverrides();
-  }, [reloadSiteImageOverrides]);
+  const removeSiteImageReplacement = useCallback(
+    async (assetId: string) => {
+      await deleteSiteImageOverride(assetId);
+      await reloadSiteImageOverrides();
+    },
+    [reloadSiteImageOverrides],
+  );
 
-  const resolveSiteImage = useCallback((source: string) => {
-    const assetId = getSiteImageId(source);
-    return assetId ? siteImageOverrides[assetId] ?? source : source;
-  }, [siteImageOverrides]);
+  const resolveSiteImage = useCallback(
+    (source: string) => {
+      const assetId = getSiteImageId(source);
+      return assetId ? siteImageOverrides[assetId] ?? source : source;
+    },
+    [siteImageOverrides],
+  );
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
+
     const dir = lang === 'en' ? 'ltr' : 'rtl';
+
     document.documentElement.dir = dir;
-    document.documentElement.lang = lang === 'en' ? 'en' : lang === 'prs' ? 'fa' : 'ps';
+    document.documentElement.lang =
+      lang === 'en' ? 'en' : lang === 'prs' ? 'fa' : 'ps';
   };
 
   const setTheme = (mode: ThemeMode) => {
-    // Smooth cross-fade visual transition effect
+    // Smooth cross-fade visual transition effect.
     const overlay = document.createElement('div');
-    overlay.className = 'fixed inset-0 z-[9999] pointer-events-none transition-opacity duration-300 bg-black/15 dark:bg-white/15 opacity-0';
+
+    overlay.className =
+      'fixed inset-0 z-[9999] pointer-events-none transition-opacity duration-300 bg-black/15 dark:bg-white/15 opacity-0';
+
     document.body.appendChild(overlay);
+
     requestAnimationFrame(() => {
       overlay.style.opacity = '1';
     });
 
     setThemeState(mode);
+
     if (mode === 'dark') {
       document.documentElement.classList.add('dark');
-      document.body.className = 'bg-[#0A1224] text-[#F3F4F6] antialiased transition-colors duration-500';
+      document.body.className =
+        'bg-[#0A1224] text-[#F3F4F6] antialiased transition-colors duration-500';
     } else {
       document.documentElement.classList.remove('dark');
-      document.body.className = 'bg-[#F8F9FF] text-[#0D1C2E] antialiased transition-colors duration-500';
+      document.body.className =
+        'bg-[#F8F9FF] text-[#0D1C2E] antialiased transition-colors duration-500';
     }
 
     setTimeout(() => {
       overlay.style.opacity = '0';
+
       setTimeout(() => {
         if (overlay.parentNode) {
           overlay.parentNode.removeChild(overlay);
@@ -169,16 +303,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     isMounted.current = true;
 
     const handleTranslationStorage = (event: StorageEvent) => {
-      if (event.key === 'hamrah-site-translations') setTranslationOverrides(readTranslationOverrides());
+      if (event.key === 'hamrah-site-translations') {
+        setTranslationOverrides(readTranslationOverrides());
+      }
     };
 
     void reloadSiteImageOverrides().catch((error: unknown) => {
-      console.error('Unable to load site image replacements from browser storage.', error);
+      console.error(
+        'Unable to load site image replacements from browser storage.',
+        error,
+      );
     });
+
     window.addEventListener('storage', handleTranslationStorage);
+
     return () => {
       isMounted.current = false;
+
       window.removeEventListener('storage', handleTranslationStorage);
+
       siteImageUrls.current.forEach((url) => URL.revokeObjectURL(url));
       siteImageUrls.current = [];
     };
@@ -214,8 +357,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
 export const useApp = () => {
   const context = useContext(AppContext);
+
   if (!context) {
     throw new Error('useApp must be used within an AppProvider');
   }
+
   return context;
 };

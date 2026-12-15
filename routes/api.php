@@ -1,10 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Admin\UserController;
 
 // ========================================
 // Authentication Routes
@@ -12,20 +11,19 @@ use App\Http\Controllers\Admin\UserController;
 
 // API Login
 Route::post('/login', [AuthController::class, 'apiLogin'])
-    ->middleware('throttle:5,1')
+    ->middleware(['web', 'throttle:5,1'])
     ->name('api.login');
 
 // API Logout
 Route::post('/logout', [AuthController::class, 'apiLogout'])
-    ->middleware('auth:sanctum')
+    ->middleware(['web', 'auth'])
     ->name('api.logout');
-
 
 // ========================================
 // Authenticated User
 // ========================================
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['web', 'auth'])->group(function () {
 
     Route::get('/user', function (Request $request) {
         return response()->json([
@@ -35,14 +33,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
 });
 
-
 // ========================================
 // Admin User Management
 // ========================================
 
 Route::middleware([
-    'auth:sanctum',
-    'role:admin,super_admin'
+    'web',
+    'auth',
+    'role:admin,super_admin',
 ])->prefix('admin')->name('api.admin.')->group(function () {
 
     Route::get('/users', [UserController::class, 'index'])
@@ -62,14 +60,14 @@ Route::middleware([
 
 });
 
-
 // ========================================
 // Super Admin Only
 // ========================================
 
 Route::middleware([
-    'auth:sanctum',
-    'role:super_admin'
+    'web',
+    'auth',
+    'role:super_admin',
 ])->prefix('admin')->name('api.admin.')->group(function () {
 
     Route::put('/users/{id}/role', [UserController::class, 'updateRole'])

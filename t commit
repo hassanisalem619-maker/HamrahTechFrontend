@@ -1,0 +1,11 @@
+*   [33mc5acba6[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmostafa-frontend[m[33m)[m Merge branch 'salem' of https://github.com/esmatullah-hassani/HamrahTechWebsite into mostafa-frontend
+[31m|[m[32m\[m  
+[31m|[m * [33mfcf6585[m[33m ([m[1;31morigin/salem[m[33m, [m[1;32msalem[m[33m)[m Complete HamrahTech backend and multilingual features
+[31m|[m * [33m3dbf361[m Add API testing collection
+[31m|[m * [33m39a2028[m Implement manual authentication system
+* [32m|[m [33m866a868[m last changes to admin panel and new changes
+* [32m|[m [33m167e49e[m new changes
+* [32m|[m [33m003b84a[m Adding frontend to project
+[32m|[m[32m/[m  
+* [33m40743c4[m[33m ([m[1;32mmain[m[33m)[m [start]
+* [33ma2edc3f[m first commit

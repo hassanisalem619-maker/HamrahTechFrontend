@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -28,10 +28,12 @@ import { translations, type Language } from '../i18n/translations';
 import {
   ADMIN_LOCAL_STORAGE,
   MAX_ADMIN_IMAGE_BYTES,
+  adminApi,
   readAdminMedia,
   writeAdminMedia,
   type AdminMediaItem,
   type AdminPageId,
+  type ApiPage,
 } from '../API';
 import { getTranslationEntries, SITE_IMAGE_ASSETS } from '../siteContent';
 import { SiteImage } from '../components/SiteImage';
@@ -401,6 +403,10 @@ export const AdminView: React.FC = () => {
   const [activePage, setActivePage] = useState<AdminPageId>('home');
   const [translationCategory, setTranslationCategory] = useState('hero');
   const [translationSearch, setTranslationSearch] = useState('');
+  const [apiPages, setApiPages] = useState<ApiPage[]>([]);
+  const [apiConnectionStatus, setApiConnectionStatus] = useState<
+  'loading' | 'connected' | 'disconnected' | 'preview'
+  >('loading');
   const [drafts, setDrafts] = useState<PageDrafts>(loadDrafts);
   const [uploadedImages, setUploadedImages] = useState<AdminMediaItem[]>(readAdminMedia);
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
@@ -413,6 +419,80 @@ export const AdminView: React.FC = () => {
   const [busySiteImageId, setBusySiteImageId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const siteImageInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadAdminData = async () => {
+        if (isDevelopmentPreview) {
+            setApiConnectionStatus('preview');
+            return;
+        }
+
+            setApiConnectionStatus('loading');
+
+            try {
+        const [pages, media] = await Promise.all([
+          adminApi.pages.list(),
+          adminApi.media.list(),
+        ]);
+
+        if (cancelled) return;
+
+        setApiPages(pages);
+
+        setDrafts((current) => {
+          const updated = { ...current };
+
+          pages.forEach((page) => {
+            if (!pageIds.includes(page.slug as AdminPageId)) return;
+
+            const pageId = page.slug as AdminPageId;
+            const metadata = page.metadata ?? {};
+
+            updated[pageId] = {
+              title: page.title ?? '',
+              description: page.content ?? '',
+              imageUrl:
+                typeof metadata.imageUrl === 'string'
+                  ? metadata.imageUrl
+                  : '',
+            };
+          });
+
+          return updated;
+        });
+
+        setUploadedImages(
+          media.map((item) => ({
+            id: String(item.id),
+            name: item.name || item.title || 'Image',
+            url: item.url,
+            type: item.mime_type,
+            size: item.size,
+          }))
+        );
+        setApiConnectionStatus('connected');
+        setFeedback('');
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Unable to load admin data from Laravel.', error);
+          setFeedback(
+            error instanceof Error
+              ? error.message
+              : 'Could not load admin data.'
+          );setApiConnectionStatus('disconnected');
+        }
+      }
+    };
+
+    void loadAdminData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isDevelopmentPreview]);
+
   const t = copy[adminLanguage];
   const isRtl = adminLanguage !== 'en';
   const selectedDraft = drafts[activePage];
@@ -446,30 +526,71 @@ export const AdminView: React.FC = () => {
     { id: 'settings', label: t.settings, icon: <Settings size={18} /> },
   ];
 
-  const handleSaveDraft = () => {
-    try {
-      const stored = window.localStorage.getItem(ADMIN_LOCAL_STORAGE.pageDrafts);
-      const savedPageIds: AdminPageId[] = [];
-      let existingDrafts: Record<string, unknown> = {};
-      if (stored) {
-        const parsed: unknown = JSON.parse(stored);
-        if (typeof parsed !== 'object' || parsed === null || !isPageDrafts(parsed)) {
-          throw new Error('Stored admin drafts have an invalid format.');
-        }
-        existingDrafts = parsed as Record<string, unknown>;
-        if (Array.isArray(existingDrafts.savedPageIds)) {
-          for (const id of existingDrafts.savedPageIds) {
-            const pageId = pageIds.find((candidate) => candidate === id);
-            if (pageId) savedPageIds.push(pageId);
+  // Save page drafts to Laravel in production mode and to local storage in preview mode.
+  const handleSaveDraft = async () => {
+    if (isDevelopmentPreview) {
+      try {
+        const stored = window.localStorage.getItem(ADMIN_LOCAL_STORAGE.pageDrafts);
+        const savedPageIds: AdminPageId[] = [];
+        let existingDrafts: Record<string, unknown> = {};
+        if (stored) {
+          const parsed: unknown = JSON.parse(stored);
+          if (typeof parsed !== 'object' || parsed === null || !isPageDrafts(parsed)) {
+            throw new Error('Stored admin drafts have an invalid format.');
+          }
+          existingDrafts = parsed as Record<string, unknown>;
+          if (Array.isArray(existingDrafts.savedPageIds)) {
+            for (const id of existingDrafts.savedPageIds) {
+              const pageId = pageIds.find((candidate) => candidate === id);
+              if (pageId) savedPageIds.push(pageId);
+            }
           }
         }
+        const pagesToSave = Array.from(new Set([...savedPageIds, activePage]));
+        window.localStorage.setItem(ADMIN_LOCAL_STORAGE.pageDrafts, JSON.stringify({
+          ...existingDrafts,
+          [activePage]: drafts[activePage],
+          savedPageIds: pagesToSave,
+        }));
+        setSaved(true);
+        setPendingPageIds((current) => {
+          const remaining = new Set(current);
+          remaining.delete(activePage);
+          return remaining;
+        });
+        setFeedback('');
+      } catch (error) {
+        console.error('Unable to save admin drafts to browser storage.', error);
+        setSaved(false);
+        setFeedback(t.saveError);
       }
-      const pagesToSave = Array.from(new Set([...savedPageIds, activePage]));
-      window.localStorage.setItem(ADMIN_LOCAL_STORAGE.pageDrafts, JSON.stringify({
-        ...existingDrafts,
-        [activePage]: drafts[activePage],
-        savedPageIds: pagesToSave,
-      }));
+      return;
+    }
+
+    try {
+      const existingPage = apiPages.find((page) => page.slug === activePage);
+      const currentDraft = drafts[activePage];
+      const pageData: Partial<ApiPage> = {
+        slug: activePage,
+        title: currentDraft.title,
+        content: currentDraft.description,
+        template: existingPage?.template ?? 'default',
+        metadata: {
+          ...(existingPage?.metadata ?? {}),
+          imageUrl: currentDraft.imageUrl,
+        },
+        sort_order: existingPage?.sort_order ?? pageIds.indexOf(activePage),
+        is_published: existingPage?.is_published ?? false,
+      };
+
+      if (existingPage) {
+        await adminApi.pages.update(existingPage.id, pageData);
+      } else {
+        await adminApi.pages.create(pageData);
+      }
+
+      const refreshedPages = await adminApi.pages.list();
+      setApiPages(refreshedPages);
       setSaved(true);
       setPendingPageIds((current) => {
         const remaining = new Set(current);
@@ -478,13 +599,14 @@ export const AdminView: React.FC = () => {
       });
       setFeedback('');
     } catch (error) {
-      console.error('Unable to save admin drafts to browser storage.', error);
+      console.error('Unable to save page content through Laravel API.', error);
       setSaved(false);
-      setFeedback(t.saveError);
+      setFeedback(error instanceof Error ? error.message : t.saveError);
     }
   };
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  // Upload media to Laravel for authenticated users, or keep a local preview copy.
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     setFeedback('');
@@ -497,6 +619,31 @@ export const AdminView: React.FC = () => {
     }
     if (file.size > MAX_ADMIN_IMAGE_BYTES) {
       setFeedback(t.fileTooLarge);
+      return;
+    }
+
+    if (!isDevelopmentPreview) {
+      try {
+        const uploaded = await adminApi.media.upload(file, '', file.name, 'uploads');
+        const newImage: AdminMediaItem = {
+          id: String(uploaded.id),
+          name: uploaded.name || uploaded.title || file.name,
+          url: uploaded.url,
+          type: uploaded.mime_type || file.type,
+          size: uploaded.size ?? file.size,
+        };
+
+        setUploadedImages((current) => [newImage, ...current]);
+        setDrafts((current) => ({
+          ...current,
+          [activePage]: { ...current[activePage], imageUrl: newImage.url },
+        }));
+        markPagePending();
+        setFeedback('');
+      } catch (error) {
+        console.error('Unable to upload admin media to Laravel.', error);
+        setFeedback(error instanceof Error ? error.message : t.uploadFailed);
+      }
       return;
     }
 
@@ -584,12 +731,52 @@ export const AdminView: React.FC = () => {
     }
   };
 
-  const handleRemoveUploadedImage = (image: AdminMediaItem) => {
-    const updatedImages = uploadedImages.filter((item) => item.id !== image.id);
+  // Delete uploaded media from Laravel and clear any page metadata using that image.
+  const handleRemoveUploadedImage = async (image: AdminMediaItem) => {
+    const affectedPages = pageIds.filter((pageId) => drafts[pageId].imageUrl === image.url);
+
     try {
-      writeAdminMedia(updatedImages);
-      setUploadedImages(updatedImages);
-      const affectedPages = pageIds.filter((pageId) => drafts[pageId].imageUrl === image.url);
+      if (isDevelopmentPreview) {
+        const updatedImages = uploadedImages.filter((item) => item.id !== image.id);
+        writeAdminMedia(updatedImages);
+        setUploadedImages(updatedImages);
+      } else {
+        const mediaId = Number(image.id);
+        if (!Number.isInteger(mediaId) || mediaId <= 0) {
+          throw new Error('The selected media item has an invalid server ID.');
+        }
+
+        // Clear page references first so no page keeps pointing to a deleted media file.
+        for (const pageId of affectedPages) {
+          const existingPage = apiPages.find((page) => page.slug === pageId);
+          if (existingPage) {
+            await adminApi.pages.update(existingPage.id, {
+              metadata: {
+                ...(existingPage.metadata ?? {}),
+                imageUrl: '',
+              },
+            });
+          }
+        }
+
+        await adminApi.media.delete(mediaId);
+
+        const [refreshedPages, refreshedMedia] = await Promise.all([
+          adminApi.pages.list(),
+          adminApi.media.list(),
+        ]);
+        setApiPages(refreshedPages);
+        setUploadedImages(
+          refreshedMedia.map((item) => ({
+            id: String(item.id),
+            name: item.name || item.title || 'Image',
+            url: item.url,
+            type: item.mime_type,
+            size: item.size,
+          }))
+        );
+      }
+
       if (affectedPages.length > 0) {
         setDrafts((current) => pageIds.reduce<PageDrafts>((updated, pageId) => {
           const draft = current[pageId];
@@ -602,7 +789,7 @@ export const AdminView: React.FC = () => {
       setFeedback('');
     } catch (error) {
       console.error('Unable to remove uploaded admin media.', error);
-      setFeedback(t.uploadFailed);
+      setFeedback(error instanceof Error ? error.message : t.uploadFailed);
     }
   };
 
@@ -843,7 +1030,7 @@ export const AdminView: React.FC = () => {
                           <div className="relative h-48 overflow-hidden bg-slate-100 dark:bg-[#102B4D]"><SiteImage src={image.url} alt={image.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><span className="absolute bottom-3 left-3 rounded-lg bg-[#0B1F3A]/80 px-2.5 py-1.5 text-[9px] font-bold text-white backdrop-blur-sm">{image.category === 'uploaded' ? t.uploaded : image.category === 'Team' ? t.team : t.projects}</span></div>
                           <div className="flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate text-xs font-extrabold">{image.name}</p><p className="mt-1 text-[10px] text-slate-400">{t.chooseImage}</p></div><ArrowUpRight size={16} className="shrink-0 text-[#008F7D]" /></div>
                         </button>
-                        {'id' in image && <button type="button" onClick={() => handleRemoveUploadedImage(image)} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-white/95 text-red-600 shadow-md transition hover:bg-red-50 dark:bg-[#0B1F3A]/90 dark:text-red-300 dark:hover:bg-red-400/10" aria-label={`${t.removeMedia}: ${image.name}`} title={t.removeMedia}><Trash2 size={16} /></button>}
+                        {'id' in image && <button type="button" onClick={() => void handleRemoveUploadedImage(image)} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-white/95 text-red-600 shadow-md transition hover:bg-red-50 dark:bg-[#0B1F3A]/90 dark:text-red-300 dark:hover:bg-red-400/10" aria-label={`${t.removeMedia}: ${image.name}`} title={t.removeMedia}><Trash2 size={16} /></button>}
                       </article>
                     ))}
                   </div>

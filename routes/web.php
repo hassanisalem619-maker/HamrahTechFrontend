@@ -1,17 +1,21 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
-
-use App\Http\Controllers\DeveloperDirectoryController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\RoleController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeveloperDirectoryController;
+use App\Http\Controllers\DeveloperMessageController;
 use App\Http\Controllers\DeveloperProfileController;
 use App\Http\Controllers\DeveloperProjectController;
-use App\Http\Controllers\DeveloperMessageController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\RoleController;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Controllers\CsrfCookieController;
+
+Route::get('/sanctum/csrf-cookie', [CsrfCookieController::class, 'show'])
+    ->middleware('web')
+    ->name('sanctum.csrf-cookie');
 
 // ========================================
 // Home Route
@@ -47,7 +51,6 @@ Route::post('/language', function (Request $request) {
 
 })->name('language.switch');
 
-
 // ========================================
 // Guest Routes
 // ========================================
@@ -68,7 +71,6 @@ Route::middleware('guest')->group(function () {
 
 });
 
-
 // ========================================
 // Authenticated Routes
 // ========================================
@@ -80,7 +82,6 @@ Route::middleware('auth')->group(function () {
         return view('auth.verify-email');
     })->name('verification.notice');
 
-
     // Verify Email
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
 
@@ -91,7 +92,6 @@ Route::middleware('auth')->group(function () {
 
     })->middleware(['signed', 'throttle:6,1'])
         ->name('verification.verify');
-
 
     // Resend Verification Email
     Route::post('/email/verification-notification', function (Request $request) {
@@ -110,11 +110,9 @@ Route::middleware('auth')->group(function () {
     })->middleware('throttle:6,1')
         ->name('verification.send');
 
-
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
-
 
     // ========================================
     // Verified User Routes
@@ -142,14 +140,12 @@ Route::middleware('auth')->group(function () {
             'destroy',
         ])->name('notifications.destroy');
 
-
         // Change Password
         Route::get('/change-password', [AuthController::class, 'showChangePassword'])
             ->name('password.change');
 
         Route::post('/change-password', [AuthController::class, 'changePassword'])
             ->name('password.update');
-
 
         // ========================================
         // Notification Routes
@@ -159,7 +155,6 @@ Route::middleware('auth')->group(function () {
             NotificationController::class,
             'markAsRead',
         ])->name('notifications.read');
-
 
         // ========================================
         // Developer Profile
@@ -171,7 +166,6 @@ Route::middleware('auth')->group(function () {
         Route::put('/developer-profile', [DeveloperProfileController::class, 'update'])
             ->name('developer-profile.update');
 
-
         // ========================================
         // Developer Projects CRUD
         // ========================================
@@ -180,7 +174,6 @@ Route::middleware('auth')->group(function () {
             'developer-projects',
             DeveloperProjectController::class
         );
-
 
         // ========================================
         // Developer Messages
@@ -218,7 +211,6 @@ Route::middleware('auth')->group(function () {
 
 });
 
-
 // ========================================
 // Admin Routes
 // ========================================
@@ -229,7 +221,6 @@ Route::middleware(['auth', 'verified', 'role:admin,super_admin'])->group(functio
         return 'Welcome to Admin Dashboard!';
     })->name('admin.test');
 
-
     Route::get('/admin/roles', [RoleController::class, 'index'])
         ->name('admin.roles.index');
 
@@ -237,7 +228,6 @@ Route::middleware(['auth', 'verified', 'role:admin,super_admin'])->group(functio
         ->name('admin.roles.update');
 
 });
-
 
 // ========================================
 // Developer Directory
