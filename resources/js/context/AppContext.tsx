@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Language, translations, TranslationSchema } from '../i18n/translations';
-import { publicApi } from '../API';
+import { publicApi, type AdminPageContent, type AdminPageId } from '../API';
 import {
   applyTranslationOverrides,
   deleteSiteImageOverride,
@@ -29,6 +29,7 @@ interface AppContextType {
   setCurrentPage: (page: PageView) => void;
   t: TranslationSchema;
   translationOverrides: TranslationOverrides;
+  pageOverrides: Partial<Record<AdminPageId, AdminPageContent>>;
   updateTranslation: (language: Language, path: string, value: string | null) => void;
   siteImageOverrides: Record<string, string>;
   replaceSiteImage: (assetId: string, image: File) => Promise<void>;
@@ -99,6 +100,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
   const [siteImageOverrides, setSiteImageOverrides] = useState<Record<string, string>>({});
+  const [pageOverrides, setPageOverrides] = useState<Partial<Record<AdminPageId, AdminPageContent>>>({});
 
   const siteImageUrls = useRef<string[]>([]);
   const isMounted = useRef(false);
@@ -175,12 +177,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const loadApiTranslations = async () => {
       try {
-        const [response, settings] = await Promise.all([publicApi.translations(language), publicApi.settings()]);
+        const [response, settings, pages] = await Promise.all([publicApi.translations(language), publicApi.settings(), publicApi.pages()]);
 
         const serverImages = settings.site_images;
         if (!cancelled && typeof serverImages === 'object' && serverImages !== null && !Array.isArray(serverImages)) {
           setSiteImageOverrides(serverImages as Record<string, string>);
         }
+
+        const pageData: Partial<Record<AdminPageId, AdminPageContent>> = {};
+        pages.forEach((page) => {
+          const pageId = page.slug as AdminPageId;
+          if (!['home', 'about', 'services', 'gallery', 'faqs'].includes(pageId)) return;
+          const metadata = page.metadata ?? {};
+          pageData[pageId] = {
+            id: pageId,
+            title: page.title ?? '',
+            description: page.content ?? '',
+            imageUrl: typeof metadata.imageUrl === 'string' ? metadata.imageUrl : '',
+          };
+        });
+        if (!cancelled) setPageOverrides(pageData);
 
         const overrides = extractApiTranslationOverrides(response, language);
 
@@ -356,6 +372,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCurrentPage,
         t,
         translationOverrides,
+        pageOverrides,
         updateTranslation,
         siteImageOverrides,
         replaceSiteImage,
