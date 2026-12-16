@@ -437,6 +437,7 @@ export const AdminView: React.FC = () => {
   const [busySiteImageId, setBusySiteImageId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const siteImageInputRef = useRef<HTMLInputElement>(null);
+  const translationSaveTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   useEffect(() => {
     let cancelled = false;
@@ -793,31 +794,49 @@ export const AdminView: React.FC = () => {
     }
   };
 
-  const handleTranslationUpdate = async (path: string, value: string | null) => {
+  const handleTranslationUpdate = (path: string, value: string | null) => {
     try {
+      updateTranslation(adminLanguage, path, value);
+
       if (isDevelopmentPreview) {
-        updateTranslation(adminLanguage, path, value);
         setFeedback(t.translationSaved);
         return;
       }
-      const [group, ...keyParts] = path.split('.');
-      await adminApi.translations.save([{
-        locale: adminLanguage,
-        group,
-        key: keyParts.join('.'),
-        value,
-      }]);
-      updateTranslation(adminLanguage, path, value);
-      window.dispatchEvent(new Event('hamrah-translations-updated'));
-      setServerTranslationOverrides((current) => {
-        const next = { ...current };
-        if (value === null) delete next[path];
-        else next[path] = value;
-        return next;
-      });
-      setFeedback(t.translationSaved);
+
+      const targetLanguage = adminLanguage;
+      const targetText = t;
+      const timerKey = `${targetLanguage}:${path}`;
+      const previousTimer = translationSaveTimers.current[timerKey];
+      if (previousTimer) clearTimeout(previousTimer);
+
+      translationSaveTimers.current[timerKey] = setTimeout(async () => {
+        try {
+          const [group, ...keyParts] = path.split('.');
+          await adminApi.translations.save([{
+            locale: targetLanguage,
+            group,
+            key: keyParts.join('.'),
+            value,
+          }]);
+          window.dispatchEvent(new Event('hamrah-translations-updated'));
+          setServerTranslationOverrides((current) => {
+            const next = { ...current };
+            if (value === null) delete next[path];
+            else next[path] = value;
+            return next;
+          });
+          setFeedback(targetText.translationSaved);
+        } catch (error) {
+          console.error('Unable to save a site translation through Laravel API.', error);
+          setFeedback(error instanceof Error ? error.message : targetText.saveError);
+        } finally {
+          delete translationSaveTimers.current[timerKey];
+        }
+      }, 500);
+
+      setFeedback(t.saving);
     } catch (error) {
-      console.error('Unable to save a site translation through Laravel API.', error);
+      console.error('Unable to update a site translation.', error);
       setFeedback(error instanceof Error ? error.message : t.saveError);
     }
   };
