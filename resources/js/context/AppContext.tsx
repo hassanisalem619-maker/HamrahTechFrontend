@@ -138,8 +138,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const t = useMemo(
     () =>
       applyTranslationOverrides(translations[language], {
-        ...apiTranslationOverrides[language],
         ...translationOverrides[language],
+        ...apiTranslationOverrides[language],
       }),
     [language, apiTranslationOverrides, translationOverrides],
   );
@@ -221,6 +221,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => {
       cancelled = true;
     };
+  }, [language]);
+
+  useEffect(() => {
+    const refreshServerTranslations = async () => {
+      try {
+        const response = await publicApi.translations(language);
+        const overrides = extractApiTranslationOverrides(response, language);
+        setApiTranslationOverrides((previous) => ({ ...previous, [language]: overrides }));
+      } catch (error) {
+        console.warn('Unable to refresh public translations from Laravel.', error);
+      }
+    };
+
+    window.addEventListener('hamrah-translations-updated', refreshServerTranslations);
+    return () => window.removeEventListener('hamrah-translations-updated', refreshServerTranslations);
   }, [language]);
 
   useEffect(() => {
