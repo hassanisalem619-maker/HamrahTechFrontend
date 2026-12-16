@@ -169,13 +169,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [translationOverrides],
   );
 
-  // Load public translations from the Laravel backend whenever the language changes.
+  // Load public translations and shared site image overrides from Laravel.
   useEffect(() => {
     let cancelled = false;
 
     const loadApiTranslations = async () => {
       try {
-        const response = await publicApi.translations(language);
+        const [response, settings] = await Promise.all([publicApi.translations(language), publicApi.settings()]);
+
+        const serverImages = settings.site_images;
+        if (!cancelled && typeof serverImages === 'object' && serverImages !== null && !Array.isArray(serverImages)) {
+          setSiteImageOverrides(serverImages as Record<string, string>);
+        }
 
         const overrides = extractApiTranslationOverrides(response, language);
 
