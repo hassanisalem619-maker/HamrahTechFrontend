@@ -889,7 +889,7 @@ export const AdminView: React.FC = () => {
           <div className="mt-auto rounded-2xl border border-[#E7EDF3] bg-[#F8FAFC] p-4 dark:border-white/10 dark:bg-[#102B4D]">
             <div className="flex items-center gap-2 text-sm font-extrabold"><CircleHelp size={17} className="text-[#00A992]" />{t.help}</div>
             <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-300">{t.helpText}</p>
-            <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-amber-700 dark:text-amber-300"><span className="h-1.5 w-1.5 rounded-full bg-amber-400" />{t.localPreview}</div>
+            <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-amber-700 dark:text-amber-300"><span className={`h-1.5 w-1.5 rounded-full ${apiConnectionStatus === 'connected' ? 'bg-emerald-500' : 'bg-amber-400'}`} />{apiConnectionStatus === 'connected' ? 'API connected' : t.localPreview}</div>
           </div>
         </aside>
 
@@ -923,7 +923,7 @@ export const AdminView: React.FC = () => {
               <button onClick={() => void handleLogout()} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-2.5 py-2 text-[10px] font-extrabold text-red-600 transition hover:bg-red-50 dark:border-red-400/20 dark:text-red-300 dark:hover:bg-red-400/10 sm:px-3" aria-label={t.logout}>
                 <LogOut size={15} /><span className="hidden md:inline">{t.logout}</span>
               </button>
-              <span className="hidden rounded-full bg-[#E8F8F5] px-3 py-2 text-[10px] font-extrabold text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB] sm:inline-flex">{t.localPreview}</span>
+              <span className="hidden rounded-full bg-[#E8F8F5] px-3 py-2 text-[10px] font-extrabold text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB] sm:inline-flex">{apiConnectionStatus === 'connected' ? 'API connected' : t.localPreview}</span>
             </div>
           </header>
 
@@ -971,11 +971,11 @@ export const AdminView: React.FC = () => {
                   </section>
                 </div>
 
-                <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs leading-5 text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/5 dark:text-amber-100 sm:flex-row sm:items-center">
+                {apiConnectionStatus !== 'connected' && <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs leading-5 text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/5 dark:text-amber-100 sm:flex-row sm:items-center">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
                   <p>{t.apiNotice}</p>
                   <button onClick={() => openSection('settings')} className="font-extrabold underline underline-offset-2 sm:ms-auto">{t.settings}</button>
-                </div>
+                </div>}
               </div>
             )}
 
@@ -1202,7 +1202,7 @@ export const AdminView: React.FC = () => {
                 </section>
                 <section className="rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A] sm:p-6">
                   <div className={`flex items-center gap-3 border-b border-slate-100 pb-4 dark:border-white/5 ${directionClass}`}><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300"><Globe2 size={19} /></span><div><h2 className="text-sm font-black">{t.apiStatus}</h2><p className="mt-1 text-[10px] text-slate-400">{t.siteAddress}: hamrahtech.com</p></div></div>
-                  <div className={`mt-5 flex flex-col gap-3 rounded-xl bg-[#F8FAFC] p-4 dark:bg-white/[0.03] sm:flex-row sm:items-center ${directionClass}`}><span className="inline-flex items-center gap-2 text-xs font-extrabold"><span className="h-2 w-2 rounded-full bg-amber-400" />{t.notConfigured}</span><p className="text-[11px] leading-5 text-slate-500 dark:text-slate-300">{t.apiNotice}</p></div>
+                  <div className={`mt-5 flex flex-col gap-3 rounded-xl bg-[#F8FAFC] p-4 dark:bg-white/[0.03] sm:flex-row sm:items-center ${directionClass}`}><span className="inline-flex items-center gap-2 text-xs font-extrabold"><span className={`h-2 w-2 rounded-full ${apiConnectionStatus === 'connected' ? 'bg-emerald-500' : 'bg-amber-400'}`} />{apiConnectionStatus === 'connected' ? 'Connected' : t.notConfigured}</span><p className="text-[11px] leading-5 text-slate-500 dark:text-slate-300">{apiConnectionStatus === 'connected' ? 'Website data is connected to Laravel and saved on the server.' : t.apiNotice}</p></div>
                 </section>
               </div>
             )}
