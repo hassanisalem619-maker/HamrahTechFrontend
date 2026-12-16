@@ -176,8 +176,8 @@ const localizedContent = {
 };
 
 export const FaqsView: React.FC = () => {
-  const { language, isRtl, openConsultationModal } = useApp();
-  const faqsDraft = readAdminPageContent('faqs');
+  const { language, isRtl, openConsultationModal, pageOverrides } = useApp();
+  const faqsDraft = pageOverrides.faqs ?? readAdminPageContent('faqs');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const [leadForm, setLeadForm] = useState({ fullName: '', email: '', message: '', newsletter: true });
