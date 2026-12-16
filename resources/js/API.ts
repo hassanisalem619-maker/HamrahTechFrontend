@@ -109,7 +109,7 @@ export interface ApiMedia {
 
 export interface ApiTranslation {
   id?: number;
-  locale: 'en' | 'prs' | 'pus';
+  locale: 'en' | 'prs' | 'pus' | 'fa' | 'ps';
   group: string;
   key: string;
   value: string;
@@ -483,6 +483,12 @@ export const adminApi = {
     },
   },
 
+  dashboard: {
+    async summary(): Promise<AdminDashboardSummary> {
+      return getObjectData<AdminDashboardSummary>(await request<unknown>(ADMIN_API.dashboard));
+    },
+  },
+
   translations: {
     async list(locale?: string): Promise<ApiTranslation[]> {
       const query = locale
@@ -543,17 +549,14 @@ export const publicApi = {
   },
 
   async translations(locale: string): Promise<unknown> {
+    const backendLocale = locale === 'prs' ? 'fa' : locale === 'pus' ? 'ps' : locale;
     return getObjectData(
-      await request<unknown>(
-        `/translations?locale=${encodeURIComponent(locale)}`
-      )
+      await request<unknown>(`/translations?locale=${encodeURIComponent(backendLocale)}`)
     );
   },
 
   async settings(): Promise<Record<string, unknown>> {
-    return getObjectData<Record<string, unknown>>(
-      await request<unknown>('/settings')
-    );
+    return getObjectData<Record<string, unknown>>(await request<unknown>('/settings'));
   },
 };
 
