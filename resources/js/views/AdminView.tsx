@@ -630,7 +630,7 @@ export const AdminView: React.FC = () => {
           imageUrl: currentDraft.imageUrl,
         },
         sort_order: existingPage?.sort_order ?? pageIds.indexOf(activePage),
-        is_published: existingPage?.is_published ?? false,
+        is_published: true,
       };
 
       if (existingPage) {
