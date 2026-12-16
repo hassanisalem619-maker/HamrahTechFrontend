@@ -489,12 +489,6 @@ export const adminApi = {
     },
   },
 
-  dashboard: {
-    async summary(): Promise<AdminDashboardSummary> {
-      return getObjectData<AdminDashboardSummary>(await request<unknown>(ADMIN_API.dashboard));
-    },
-  },
-
   translations: {
     async list(locale?: string): Promise<ApiTranslation[]> {
       const query = locale
