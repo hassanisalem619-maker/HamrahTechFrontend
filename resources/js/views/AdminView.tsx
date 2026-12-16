@@ -807,6 +807,7 @@ export const AdminView: React.FC = () => {
         value,
       }]);
       updateTranslation(adminLanguage, path, value);
+      window.dispatchEvent(new Event('hamrah-translations-updated'));
       setServerTranslationOverrides((current) => {
         const next = { ...current };
         if (value === null) delete next[path];
