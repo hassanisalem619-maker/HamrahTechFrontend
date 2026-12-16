@@ -207,6 +207,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, [language]);
 
+  useEffect(() => {
+    const refreshServerImages = async () => {
+      try {
+        const settings = await publicApi.settings();
+        const images = settings.site_images;
+        setSiteImageOverrides(
+          typeof images === 'object' && images !== null && !Array.isArray(images)
+            ? images as Record<string, string>
+            : {},
+        );
+      } catch (error) {
+        console.warn('Unable to refresh site image settings from Laravel.', error);
+      }
+    };
+
+    window.addEventListener('hamrah-site-settings-updated', refreshServerImages);
+    return () => window.removeEventListener('hamrah-site-settings-updated', refreshServerImages);
+  }, []);
+
   const reloadSiteImageOverrides = useCallback(async () => {
     const blobs = await readSiteImageOverrides();
 
