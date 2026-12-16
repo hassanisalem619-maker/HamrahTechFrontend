@@ -224,6 +224,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [language]);
 
   useEffect(() => {
+    const refreshServerPages = async () => {
+      try {
+        const pages = await publicApi.pages();
+        const pageData: Partial<Record<AdminPageId, AdminPageContent>> = {};
+        pages.forEach((page) => {
+          const pageId = page.slug as AdminPageId;
+          if (!['home', 'about', 'services', 'gallery', 'faqs'].includes(pageId)) return;
+          const metadata = page.metadata ?? {};
+          pageData[pageId] = {
+            id: pageId,
+            title: page.title ?? '',
+            description: page.content ?? '',
+            imageUrl: typeof metadata.imageUrl === 'string' ? metadata.imageUrl : '',
+          };
+        });
+        setPageOverrides(pageData);
+      } catch (error) {
+        console.warn('Unable to refresh public pages from Laravel.', error);
+      }
+    };
+
+    window.addEventListener('hamrah-pages-updated', refreshServerPages);
+    return () => window.removeEventListener('hamrah-pages-updated', refreshServerPages);
+  }, []);
+
+  useEffect(() => {
     const refreshServerTranslations = async () => {
       try {
         const response = await publicApi.translations(language);
