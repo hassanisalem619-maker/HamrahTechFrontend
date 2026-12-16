@@ -405,7 +405,7 @@ export const adminApi = {
   pages: {
     async list(): Promise<ApiPage[]> {
       return getList<ApiPage>(
-        await request<unknown>(ADMIN_API.pages)
+        await request<unknown>(`${ADMIN_API.pages}?per_page=100`)
       );
     },
 
@@ -440,7 +440,7 @@ export const adminApi = {
   media: {
     async list(): Promise<ApiMedia[]> {
       return getList<ApiMedia>(
-        await request<unknown>(ADMIN_API.media)
+        await request<unknown>(`${ADMIN_API.media}?per_page=100`)
       );
     },
 
@@ -492,7 +492,7 @@ export const adminApi = {
   translations: {
     async list(locale?: string): Promise<ApiTranslation[]> {
       const query = locale
-        ? `?locale=${encodeURIComponent(locale)}`
+        ? `?locale=${encodeURIComponent(locale)}&per_page=500`
         : '';
 
       return getList<ApiTranslation>(
