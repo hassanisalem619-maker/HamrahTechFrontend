@@ -51,6 +51,22 @@ type PageDrafts = Record<AdminPageId, { title: string; description: string; imag
 
 const pageIds: AdminPageId[] = ['home', 'about', 'services', 'gallery', 'faqs'];
 
+function readSettingObject(value: unknown): Record<string, string> {
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+        ? parsed as Record<string, string>
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? value as Record<string, string>
+    : {};
+}
+
 const initialDrafts: PageDrafts = {
   home: {
     title: 'Full-Service Digital Solutions To Get You More Leads & Growth',
@@ -703,9 +719,7 @@ export const AdminView: React.FC = () => {
       const uploaded = await adminApi.media.upload(file, selectedSiteImageId, file.name, 'site-images');
       const currentSettings = await adminApi.settings.list();
       const existing = currentSettings.find((setting) => setting.key === 'site_images');
-      const imageMap = existing && typeof existing.value === 'object' && existing.value !== null
-        ? { ...(existing.value as Record<string, string>) }
-        : {};
+      const imageMap = readSettingObject(existing?.value);
       imageMap[selectedSiteImageId] = uploaded.url;
       await adminApi.settings.save([{ key: 'site_images', value: imageMap, type: 'json', group: 'media', label: 'Site image overrides', is_public: true }]);
       setFeedback(t.imageSaved);
@@ -918,7 +932,7 @@ export const AdminView: React.FC = () => {
               <div className="space-y-7">
                 <div className={`flex flex-col justify-between gap-5 sm:flex-row sm:items-end ${directionClass}`}>
                   <div>
-                    <p className="inline-flex items-center gap-2 rounded-full bg-[#E8F8F5] px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]"><span className="h-1.5 w-1.5 rounded-full bg-[#00BFA5]" />{t.localPreview}</p>
+                    <p className="inline-flex items-center gap-2 rounded-full bg-[#E8F8F5] px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]"><span className="h-1.5 w-1.5 rounded-full bg-[#00BFA5]" />{apiConnectionStatus === 'connected' ? 'API connected' : t.localPreview}</p>
                     <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{t.welcome}</h1>
                     <p className="mt-2 text-sm text-slate-500 dark:text-slate-300">{t.summary}</p>
                   </div>
@@ -943,8 +957,8 @@ export const AdminView: React.FC = () => {
 
                 <div className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
                   <section className={`rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A] sm:p-6 ${directionClass}`}>
-                    <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300"><Globe2 size={18} /></span><div><h2 className="text-base font-black">{t.apiStatus}</h2><p className="mt-1 text-xs text-slate-400">{t.apiOffline}</p></div></div>
-                    <p className="mt-4 text-xs leading-6 text-slate-500 dark:text-slate-300">{t.apiNotice}</p>
+                    <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300"><Globe2 size={18} /></span><div><h2 className="text-base font-black">{t.apiStatus}</h2><p className="mt-1 text-xs text-slate-400">{apiConnectionStatus === 'connected' ? 'API connected' : t.apiOffline}</p></div></div>
+                    <p className="mt-4 text-xs leading-6 text-slate-500 dark:text-slate-300">{apiConnectionStatus === 'connected' ? 'Website data is connected to Laravel and saved on the server.' : t.apiNotice}</p>
                     <button onClick={() => openSection('settings')} className="mt-4 text-xs font-extrabold text-[#008F7D] hover:text-[#00BFA5]">{t.settings}<ArrowUpRight className="ms-1 inline" size={14} /></button>
                   </section>
                   <section className="rounded-2xl bg-[#0B1F3A] p-5 text-white dark:bg-[#102B4D] sm:p-6">
@@ -1041,7 +1055,7 @@ export const AdminView: React.FC = () => {
                       <input type="search" value={mediaSearch} onChange={(event) => setMediaSearch(event.target.value)} placeholder={t.searchMedia} className={`w-full rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs outline-none transition focus:border-[#00BFA5] focus:ring-4 focus:ring-[#00BFA5]/10 dark:border-white/10 dark:bg-[#102B4D] ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'}`} />
                     </label>
                   </div>
-                  <div className="flex items-center gap-2 text-[10px] font-semibold text-slate-400"><span className="h-2 w-2 rounded-full bg-[#00BFA5]" />{t.apiOffline}</div>
+                  <div className="flex items-center gap-2 text-[10px] font-semibold text-slate-400"><span className="h-2 w-2 rounded-full bg-[#00BFA5]" />{apiConnectionStatus === 'connected' ? 'API connected' : t.apiOffline}</div>
                 </div>
                 {feedback && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-xs font-bold text-red-700 dark:bg-red-400/10 dark:text-red-200">{feedback}</p>}
                 {filteredMedia.length === 0 ? (
