@@ -34,6 +34,7 @@ import {
   type AdminMediaItem,
   type AdminPageId,
   type ApiPage,
+  type AdminDashboardSummary,
 } from '../API';
 import { getTranslationEntries, SITE_IMAGE_ASSETS } from '../siteContent';
 import { SiteImage } from '../components/SiteImage';
@@ -404,6 +405,7 @@ export const AdminView: React.FC = () => {
   const [translationCategory, setTranslationCategory] = useState('hero');
   const [translationSearch, setTranslationSearch] = useState('');
   const [apiPages, setApiPages] = useState<ApiPage[]>([]);
+  const [dashboardSummary, setDashboardSummary] = useState<AdminDashboardSummary | null>(null);
   const [apiConnectionStatus, setApiConnectionStatus] = useState<
   'loading' | 'connected' | 'disconnected' | 'preview'
   >('loading');
@@ -432,14 +434,16 @@ export const AdminView: React.FC = () => {
             setApiConnectionStatus('loading');
 
             try {
-        const [pages, media] = await Promise.all([
+        const [pages, media, dashboard] = await Promise.all([
           adminApi.pages.list(),
           adminApi.media.list(),
+          adminApi.dashboard.summary(),
         ]);
 
         if (cancelled) return;
 
         setApiPages(pages);
+        setDashboardSummary(dashboard);
 
         setDrafts((current) => {
           const updated = { ...current };
@@ -696,10 +700,17 @@ export const AdminView: React.FC = () => {
     setBusySiteImageId(selectedSiteImageId);
     setFeedback('');
     try {
-      await replaceSiteImage(selectedSiteImageId, file);
+      const uploaded = await adminApi.media.upload(file, selectedSiteImageId, file.name, 'site-images');
+      const currentSettings = await adminApi.settings.list();
+      const existing = currentSettings.find((setting) => setting.key === 'site_images');
+      const imageMap = existing && typeof existing.value === 'object' && existing.value !== null
+        ? { ...(existing.value as Record<string, string>) }
+        : {};
+      imageMap[selectedSiteImageId] = uploaded.url;
+      await adminApi.settings.save([{ key: 'site_images', value: imageMap, type: 'json', group: 'media', label: 'Site image overrides', is_public: true }]);
       setFeedback(t.imageSaved);
     } catch (error) {
-      console.error('Unable to replace a site image in browser storage.', error);
+      console.error('Unable to replace a site image through Laravel API.', error);
       setFeedback(error instanceof Error ? error.message : t.uploadFailed);
     } finally {
       setBusySiteImageId(null);
@@ -711,7 +722,13 @@ export const AdminView: React.FC = () => {
     setBusySiteImageId(assetId);
     setFeedback('');
     try {
-      await removeSiteImageReplacement(assetId);
+      const currentSettings = await adminApi.settings.list();
+      const existing = currentSettings.find((setting) => setting.key === 'site_images');
+      const imageMap = existing && typeof existing.value === 'object' && existing.value !== null
+        ? { ...(existing.value as Record<string, string>) }
+        : {};
+      delete imageMap[assetId];
+      await adminApi.settings.save([{ key: 'site_images', value: imageMap, type: 'json', group: 'media', label: 'Site image overrides', is_public: true }]);
       setFeedback(t.imageRestored);
     } catch (error) {
       console.error('Unable to restore the original site image.', error);
@@ -721,12 +738,19 @@ export const AdminView: React.FC = () => {
     }
   };
 
-  const handleTranslationUpdate = (path: string, value: string | null) => {
+  const handleTranslationUpdate = async (path: string, value: string | null) => {
     try {
+      const [group, ...keyParts] = path.split('.');
+      await adminApi.translations.save([{
+        locale: adminLanguage,
+        group,
+        key: keyParts.join('.'),
+        value: value ?? '',
+      }]);
       updateTranslation(adminLanguage, path, value);
       setFeedback(t.translationSaved);
     } catch (error) {
-      console.error('Unable to save a site translation in browser storage.', error);
+      console.error('Unable to save a site translation through Laravel API.', error);
       setFeedback(error instanceof Error ? error.message : t.saveError);
     }
   };
@@ -905,9 +929,9 @@ export const AdminView: React.FC = () => {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   {[
-                    { label: t.pages, value: String(pageIds.length).padStart(2, '0'), note: t.localPreview, icon: <FileText size={19} />, color: 'bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' },
-                    { label: t.assets, value: String(SITE_IMAGE_ASSETS.length).padStart(2, '0'), note: t.siteImages, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
-                    { label: t.edits, value: String(pendingPageIds.size).padStart(2, '0'), note: t.content, icon: <FileText size={19} />, color: 'bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300' },
+                    { label: t.pages, value: String(dashboardSummary?.publishedPages ?? apiPages.filter((page) => page.is_published).length).padStart(2, '0'), note: t.localPreview, icon: <FileText size={19} />, color: 'bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' },
+                    { label: t.assets, value: String(dashboardSummary?.mediaItems ?? uploadedImages.length).padStart(2, '0'), note: t.siteImages, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
+                    { label: t.edits, value: String(dashboardSummary?.pendingChanges ?? pendingPageIds.size).padStart(2, '0'), note: t.content, icon: <FileText size={19} />, color: 'bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300' },
                   ].map((stat) => (
                     <div key={stat.label} className="rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A]">
                       <div className="flex items-center justify-between"><span className={`grid h-10 w-10 place-items-center rounded-xl ${stat.color}`}>{stat.icon}</span><span className="text-[10px] font-bold text-slate-400">{stat.note}</span></div>
