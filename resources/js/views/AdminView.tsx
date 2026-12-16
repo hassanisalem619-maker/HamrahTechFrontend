@@ -406,7 +406,6 @@ function loadDrafts(): PageDrafts {
 export const AdminView: React.FC = () => {
   const { theme, toggleTheme } = useApp();
   const {
-    t: siteTranslations,
     translationOverrides,
     updateTranslation,
     siteImageOverrides,
@@ -421,6 +420,7 @@ export const AdminView: React.FC = () => {
   const [translationCategory, setTranslationCategory] = useState('hero');
   const [translationSearch, setTranslationSearch] = useState('');
   const [apiPages, setApiPages] = useState<ApiPage[]>([]);
+  const [serverTranslationOverrides, setServerTranslationOverrides] = useState<Record<string, string>>({});
   const [dashboardSummary, setDashboardSummary] = useState<AdminDashboardSummary | null>(null);
   const [apiConnectionStatus, setApiConnectionStatus] = useState<
   'loading' | 'connected' | 'disconnected' | 'preview'
@@ -513,10 +513,40 @@ export const AdminView: React.FC = () => {
     };
   }, [isDevelopmentPreview]);
 
+  useEffect(() => {
+    if (isDevelopmentPreview) {
+      setServerTranslationOverrides({});
+      return;
+    }
+
+    let cancelled = false;
+    adminApi.translations.list(adminLanguage).then((items) => {
+      if (cancelled) return;
+      const values: Record<string, string> = {};
+      items.forEach((item) => {
+        if (typeof item.value === 'string') {
+          values[`${item.group}.${item.key}`] = item.value;
+        }
+      });
+      setServerTranslationOverrides(values);
+    }).catch((error) => {
+      console.error('Unable to load translations from Laravel.', error);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [adminLanguage, isDevelopmentPreview]);
+
   const t = copy[adminLanguage];
   const isRtl = adminLanguage !== 'en';
   const selectedDraft = drafts[activePage];
-  const siteTranslationEntries = getTranslationEntries(siteTranslations);
+  const siteTranslationEntries = getTranslationEntries(translations[adminLanguage]).map((entry) => ({
+    ...entry,
+    value: translationOverrides[adminLanguage]?.[entry.path]
+      ?? serverTranslationOverrides[entry.path]
+      ?? entry.value,
+  }));
   const translationCategories = Array.from(new Set(siteTranslationEntries.map((entry) => entry.path.split('.')[0])));
   const filteredTranslationEntries = siteTranslationEntries.filter((entry) => {
     const matchesSearch = `${entry.path} ${entry.value}`.toLowerCase().includes(translationSearch.trim().toLowerCase());
@@ -762,6 +792,12 @@ export const AdminView: React.FC = () => {
         value,
       }]);
       updateTranslation(adminLanguage, path, value);
+      setServerTranslationOverrides((current) => {
+        const next = { ...current };
+        if (value === null) delete next[path];
+        else next[path] = value;
+        return next;
+      });
       setFeedback(t.translationSaved);
     } catch (error) {
       console.error('Unable to save a site translation through Laravel API.', error);
@@ -1164,7 +1200,7 @@ export const AdminView: React.FC = () => {
                 ) : (
                   <div className="space-y-3">
                     {filteredTranslationEntries.map((entry) => {
-                      const hasOverride = translationOverrides[adminLanguage]?.[entry.path] !== undefined;
+                      const hasOverride = translationOverrides[adminLanguage]?.[entry.path] !== undefined || serverTranslationOverrides[entry.path] !== undefined;
                       return (
                         <div key={entry.path} className="rounded-2xl border border-[#E7ECF2] bg-white p-4 dark:border-white/10 dark:bg-[#0B1F3A]">
                           <span className={`mb-2 flex items-center justify-between gap-3 text-[10px] font-extrabold text-slate-500 ${directionClass}`}>
