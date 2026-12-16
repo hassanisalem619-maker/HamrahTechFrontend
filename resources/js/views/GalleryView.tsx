@@ -16,8 +16,8 @@ import founderImg from '../assets/images/founder.jpg';
 import techLeadImg from '../assets/images/tech_lead.jpg';
 
 export const GalleryView: React.FC = () => {
-  const { language, isRtl, openConsultationModal } = useApp();
-  const galleryDraft = readAdminPageContent('gallery');
+  const { language, isRtl, openConsultationModal, pageOverrides } = useApp();
+  const galleryDraft = pageOverrides.gallery ?? readAdminPageContent('gallery');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
