@@ -112,7 +112,7 @@ export interface ApiTranslation {
   locale: 'en' | 'prs' | 'pus' | 'fa' | 'ps';
   group: string;
   key: string;
-  value: string;
+  value: string | null;
 }
 
 export interface ApiSetting {
