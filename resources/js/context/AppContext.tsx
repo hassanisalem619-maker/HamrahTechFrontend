@@ -313,13 +313,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     };
 
-    void reloadSiteImageOverrides().catch((error: unknown) => {
-      console.error(
-        'Unable to load site image replacements from browser storage.',
-        error,
-      );
-    });
-
     window.addEventListener('storage', handleTranslationStorage);
 
     return () => {
