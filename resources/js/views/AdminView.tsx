@@ -746,6 +746,11 @@ export const AdminView: React.FC = () => {
     setBusySiteImageId(selectedSiteImageId);
     setFeedback('');
     try {
+      if (isDevelopmentPreview) {
+        await replaceSiteImage(selectedSiteImageId, file);
+        setFeedback(t.imageSaved);
+        return;
+      }
       const uploaded = await adminApi.media.upload(file, selectedSiteImageId, file.name, 'site-images');
       const currentSettings = await adminApi.settings.list();
       const existing = currentSettings.find((setting) => setting.key === 'site_images');
@@ -767,6 +772,11 @@ export const AdminView: React.FC = () => {
     setBusySiteImageId(assetId);
     setFeedback('');
     try {
+      if (isDevelopmentPreview) {
+        await removeSiteImageReplacement(assetId);
+        setFeedback(t.imageRestored);
+        return;
+      }
       const currentSettings = await adminApi.settings.list();
       const existing = currentSettings.find((setting) => setting.key === 'site_images');
       const imageMap = readSettingObject(existing?.value);
@@ -784,6 +794,11 @@ export const AdminView: React.FC = () => {
 
   const handleTranslationUpdate = async (path: string, value: string | null) => {
     try {
+      if (isDevelopmentPreview) {
+        updateTranslation(adminLanguage, path, value);
+        setFeedback(t.translationSaved);
+        return;
+      }
       const [group, ...keyParts] = path.split('.');
       await adminApi.translations.save([{
         locale: adminLanguage,
@@ -1161,7 +1176,7 @@ export const AdminView: React.FC = () => {
                     );
                   })}
                 </div>
-                <p className="rounded-xl bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">{t.imageStorageNotice}</p>
+                <p className="rounded-xl bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">{isDevelopmentPreview ? t.imageStorageNotice : 'Site image replacements are stored on the server and shared with website visitors.'}</p>
               </div>
             )}
 
