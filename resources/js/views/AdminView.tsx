@@ -641,6 +641,7 @@ export const AdminView: React.FC = () => {
 
       const refreshedPages = await adminApi.pages.list();
       setApiPages(refreshedPages);
+      window.dispatchEvent(new Event('hamrah-pages-updated'));
       setSaved(true);
       setPendingPageIds((current) => {
         const remaining = new Set(current);
