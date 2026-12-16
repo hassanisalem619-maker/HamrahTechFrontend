@@ -565,8 +565,8 @@ const SectionDivider: React.FC = () => (
 );
 
 export const ServicesView: React.FC = () => {
-  const { isRtl, language, openConsultationModal } = useApp();
-  const servicesDraft = readAdminPageContent('services');
+  const { isRtl, language, openConsultationModal, pageOverrides } = useApp();
+  const servicesDraft = pageOverrides.services ?? readAdminPageContent('services');
   
   const langKey = (language === 'prs' ? 'prs' : language === 'pus' ? 'pus' : 'en') as 'en' | 'prs' | 'pus';
   const curContent = servicesContent[langKey];

@@ -109,10 +109,10 @@ export interface ApiMedia {
 
 export interface ApiTranslation {
   id?: number;
-  locale: 'en' | 'prs' | 'pus';
+  locale: 'en' | 'prs' | 'pus' | 'fa' | 'ps';
   group: string;
   key: string;
-  value: string;
+  value: string | null;
 }
 
 export interface ApiSetting {
@@ -396,10 +396,16 @@ function getObjectData<T>(response: unknown): T {
 
 // Admin API: protected by Laravel Sanctum and admin role middleware.
 export const adminApi = {
+  dashboard: {
+    async summary(): Promise<AdminDashboardSummary> {
+      return getObjectData<AdminDashboardSummary>(await request<unknown>(ADMIN_API.dashboard));
+    },
+  },
+
   pages: {
     async list(): Promise<ApiPage[]> {
       return getList<ApiPage>(
-        await request<unknown>(ADMIN_API.pages)
+        await request<unknown>(`${ADMIN_API.pages}?per_page=100`)
       );
     },
 
@@ -434,7 +440,7 @@ export const adminApi = {
   media: {
     async list(): Promise<ApiMedia[]> {
       return getList<ApiMedia>(
-        await request<unknown>(ADMIN_API.media)
+        await request<unknown>(`${ADMIN_API.media}?per_page=100`)
       );
     },
 
@@ -486,7 +492,7 @@ export const adminApi = {
   translations: {
     async list(locale?: string): Promise<ApiTranslation[]> {
       const query = locale
-        ? `?locale=${encodeURIComponent(locale)}`
+        ? `?locale=${encodeURIComponent(locale)}&per_page=500`
         : '';
 
       return getList<ApiTranslation>(
@@ -543,17 +549,14 @@ export const publicApi = {
   },
 
   async translations(locale: string): Promise<unknown> {
+    const backendLocale = locale === 'prs' ? 'fa' : locale === 'pus' ? 'ps' : locale;
     return getObjectData(
-      await request<unknown>(
-        `/translations?locale=${encodeURIComponent(locale)}`
-      )
+      await request<unknown>(`/translations?locale=${encodeURIComponent(backendLocale)}`)
     );
   },
 
   async settings(): Promise<Record<string, unknown>> {
-    return getObjectData<Record<string, unknown>>(
-      await request<unknown>('/settings')
-    );
+    return getObjectData<Record<string, unknown>>(await request<unknown>('/settings'));
   },
 };
 

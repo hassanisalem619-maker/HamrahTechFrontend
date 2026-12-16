@@ -50,8 +50,8 @@ const StepCard: React.FC<StepCardProps> = ({ step, index, isRtl }) => {
 };
 
 export const HomeView: React.FC = () => {
-  const { t, isRtl, language, openConsultationModal } = useApp();
-  const homeContent = readAdminPageContent('home');
+  const { t, isRtl, language, openConsultationModal, pageOverrides } = useApp();
+  const homeContent = pageOverrides.home ?? readAdminPageContent('home');
 
   // Scroll logic for the text-fill animation in About Section
   const aboutSectionRef = useRef<HTMLElement>(null);

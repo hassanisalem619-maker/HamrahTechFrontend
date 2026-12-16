@@ -18,8 +18,8 @@ import collageTeamImg from '../assets/images/team_meeting.jpg';
 import collageDesignImg from '../assets/images/design_sketch.jpg';
 
 export const AboutView: React.FC = () => {
-  const { language, isRtl, openConsultationModal, t } = useApp();
-  const aboutContent = readAdminPageContent('about');
+  const { language, isRtl, openConsultationModal, t, pageOverrides } = useApp();
+  const aboutContent = pageOverrides.about ?? readAdminPageContent('about');
   
   // Timeline scroll progress
   const timelineRef = useRef<HTMLDivElement>(null);

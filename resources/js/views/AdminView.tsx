@@ -34,6 +34,7 @@ import {
   type AdminMediaItem,
   type AdminPageId,
   type ApiPage,
+  type AdminDashboardSummary,
 } from '../API';
 import { getTranslationEntries, SITE_IMAGE_ASSETS } from '../siteContent';
 import { SiteImage } from '../components/SiteImage';
@@ -49,6 +50,22 @@ type MediaFilter = 'all' | 'uploaded' | 'Team' | 'Projects';
 type PageDrafts = Record<AdminPageId, { title: string; description: string; imageUrl: string }>;
 
 const pageIds: AdminPageId[] = ['home', 'about', 'services', 'gallery', 'faqs'];
+
+function readSettingObject(value: unknown): Record<string, string> {
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+        ? parsed as Record<string, string>
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? value as Record<string, string>
+    : {};
+}
 
 const initialDrafts: PageDrafts = {
   home: {
@@ -389,7 +406,6 @@ function loadDrafts(): PageDrafts {
 export const AdminView: React.FC = () => {
   const { theme, toggleTheme } = useApp();
   const {
-    t: siteTranslations,
     translationOverrides,
     updateTranslation,
     siteImageOverrides,
@@ -404,6 +420,8 @@ export const AdminView: React.FC = () => {
   const [translationCategory, setTranslationCategory] = useState('hero');
   const [translationSearch, setTranslationSearch] = useState('');
   const [apiPages, setApiPages] = useState<ApiPage[]>([]);
+  const [serverTranslationOverrides, setServerTranslationOverrides] = useState<Record<string, string>>({});
+  const [dashboardSummary, setDashboardSummary] = useState<AdminDashboardSummary | null>(null);
   const [apiConnectionStatus, setApiConnectionStatus] = useState<
   'loading' | 'connected' | 'disconnected' | 'preview'
   >('loading');
@@ -419,6 +437,7 @@ export const AdminView: React.FC = () => {
   const [busySiteImageId, setBusySiteImageId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const siteImageInputRef = useRef<HTMLInputElement>(null);
+  const translationSaveTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   useEffect(() => {
     let cancelled = false;
@@ -432,14 +451,16 @@ export const AdminView: React.FC = () => {
             setApiConnectionStatus('loading');
 
             try {
-        const [pages, media] = await Promise.all([
+        const [pages, media, dashboard] = await Promise.all([
           adminApi.pages.list(),
           adminApi.media.list(),
+          adminApi.dashboard.summary(),
         ]);
 
         if (cancelled) return;
 
         setApiPages(pages);
+        setDashboardSummary(dashboard);
 
         setDrafts((current) => {
           const updated = { ...current };
@@ -493,10 +514,40 @@ export const AdminView: React.FC = () => {
     };
   }, [isDevelopmentPreview]);
 
+  useEffect(() => {
+    if (isDevelopmentPreview) {
+      setServerTranslationOverrides({});
+      return;
+    }
+
+    let cancelled = false;
+    adminApi.translations.list(adminLanguage).then((items) => {
+      if (cancelled) return;
+      const values: Record<string, string> = {};
+      items.forEach((item) => {
+        if (typeof item.value === 'string') {
+          values[`${item.group}.${item.key}`] = item.value;
+        }
+      });
+      setServerTranslationOverrides(values);
+    }).catch((error) => {
+      console.error('Unable to load translations from Laravel.', error);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [adminLanguage, isDevelopmentPreview]);
+
   const t = copy[adminLanguage];
   const isRtl = adminLanguage !== 'en';
   const selectedDraft = drafts[activePage];
-  const siteTranslationEntries = getTranslationEntries(siteTranslations);
+  const siteTranslationEntries = getTranslationEntries(translations[adminLanguage]).map((entry) => ({
+    ...entry,
+    value: translationOverrides[adminLanguage]?.[entry.path]
+      ?? serverTranslationOverrides[entry.path]
+      ?? entry.value,
+  }));
   const translationCategories = Array.from(new Set(siteTranslationEntries.map((entry) => entry.path.split('.')[0])));
   const filteredTranslationEntries = siteTranslationEntries.filter((entry) => {
     const matchesSearch = `${entry.path} ${entry.value}`.toLowerCase().includes(translationSearch.trim().toLowerCase());
@@ -580,7 +631,7 @@ export const AdminView: React.FC = () => {
           imageUrl: currentDraft.imageUrl,
         },
         sort_order: existingPage?.sort_order ?? pageIds.indexOf(activePage),
-        is_published: existingPage?.is_published ?? false,
+        is_published: true,
       };
 
       if (existingPage) {
@@ -591,6 +642,7 @@ export const AdminView: React.FC = () => {
 
       const refreshedPages = await adminApi.pages.list();
       setApiPages(refreshedPages);
+      window.dispatchEvent(new Event('hamrah-pages-updated'));
       setSaved(true);
       setPendingPageIds((current) => {
         const remaining = new Set(current);
@@ -696,10 +748,21 @@ export const AdminView: React.FC = () => {
     setBusySiteImageId(selectedSiteImageId);
     setFeedback('');
     try {
-      await replaceSiteImage(selectedSiteImageId, file);
+      if (isDevelopmentPreview) {
+        await replaceSiteImage(selectedSiteImageId, file);
+        setFeedback(t.imageSaved);
+        return;
+      }
+      const uploaded = await adminApi.media.upload(file, selectedSiteImageId, file.name, 'site-images');
+      const currentSettings = await adminApi.settings.list();
+      const existing = currentSettings.find((setting) => setting.key === 'site_images');
+      const imageMap = readSettingObject(existing?.value);
+      imageMap[selectedSiteImageId] = uploaded.url;
+      await adminApi.settings.save([{ key: 'site_images', value: imageMap, type: 'json', group: 'media', label: 'Site image overrides', is_public: true }]);
+      window.dispatchEvent(new Event('hamrah-site-settings-updated'));
       setFeedback(t.imageSaved);
     } catch (error) {
-      console.error('Unable to replace a site image in browser storage.', error);
+      console.error('Unable to replace a site image through Laravel API.', error);
       setFeedback(error instanceof Error ? error.message : t.uploadFailed);
     } finally {
       setBusySiteImageId(null);
@@ -711,7 +774,17 @@ export const AdminView: React.FC = () => {
     setBusySiteImageId(assetId);
     setFeedback('');
     try {
-      await removeSiteImageReplacement(assetId);
+      if (isDevelopmentPreview) {
+        await removeSiteImageReplacement(assetId);
+        setFeedback(t.imageRestored);
+        return;
+      }
+      const currentSettings = await adminApi.settings.list();
+      const existing = currentSettings.find((setting) => setting.key === 'site_images');
+      const imageMap = readSettingObject(existing?.value);
+      delete imageMap[assetId];
+      await adminApi.settings.save([{ key: 'site_images', value: imageMap, type: 'json', group: 'media', label: 'Site image overrides', is_public: true }]);
+      window.dispatchEvent(new Event('hamrah-site-settings-updated'));
       setFeedback(t.imageRestored);
     } catch (error) {
       console.error('Unable to restore the original site image.', error);
@@ -724,9 +797,46 @@ export const AdminView: React.FC = () => {
   const handleTranslationUpdate = (path: string, value: string | null) => {
     try {
       updateTranslation(adminLanguage, path, value);
-      setFeedback(t.translationSaved);
+
+      if (isDevelopmentPreview) {
+        setFeedback(t.translationSaved);
+        return;
+      }
+
+      const targetLanguage = adminLanguage;
+      const targetText = t;
+      const timerKey = `${targetLanguage}:${path}`;
+      const previousTimer = translationSaveTimers.current[timerKey];
+      if (previousTimer) clearTimeout(previousTimer);
+
+      translationSaveTimers.current[timerKey] = setTimeout(async () => {
+        try {
+          const [group, ...keyParts] = path.split('.');
+          await adminApi.translations.save([{
+            locale: targetLanguage,
+            group,
+            key: keyParts.join('.'),
+            value,
+          }]);
+          window.dispatchEvent(new Event('hamrah-translations-updated'));
+          setServerTranslationOverrides((current) => {
+            const next = { ...current };
+            if (value === null) delete next[path];
+            else next[path] = value;
+            return next;
+          });
+          setFeedback(targetText.translationSaved);
+        } catch (error) {
+          console.error('Unable to save a site translation through Laravel API.', error);
+          setFeedback(error instanceof Error ? error.message : targetText.saveError);
+        } finally {
+          delete translationSaveTimers.current[timerKey];
+        }
+      }, 500);
+
+      setFeedback(t.saving);
     } catch (error) {
-      console.error('Unable to save a site translation in browser storage.', error);
+      console.error('Unable to update a site translation.', error);
       setFeedback(error instanceof Error ? error.message : t.saveError);
     }
   };
@@ -851,7 +961,7 @@ export const AdminView: React.FC = () => {
           <div className="mt-auto rounded-2xl border border-[#E7EDF3] bg-[#F8FAFC] p-4 dark:border-white/10 dark:bg-[#102B4D]">
             <div className="flex items-center gap-2 text-sm font-extrabold"><CircleHelp size={17} className="text-[#00A992]" />{t.help}</div>
             <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-300">{t.helpText}</p>
-            <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-amber-700 dark:text-amber-300"><span className="h-1.5 w-1.5 rounded-full bg-amber-400" />{t.localPreview}</div>
+            <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-amber-700 dark:text-amber-300"><span className={`h-1.5 w-1.5 rounded-full ${apiConnectionStatus === 'connected' ? 'bg-emerald-500' : 'bg-amber-400'}`} />{apiConnectionStatus === 'connected' ? 'API connected' : t.localPreview}</div>
           </div>
         </aside>
 
@@ -885,7 +995,7 @@ export const AdminView: React.FC = () => {
               <button onClick={() => void handleLogout()} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-2.5 py-2 text-[10px] font-extrabold text-red-600 transition hover:bg-red-50 dark:border-red-400/20 dark:text-red-300 dark:hover:bg-red-400/10 sm:px-3" aria-label={t.logout}>
                 <LogOut size={15} /><span className="hidden md:inline">{t.logout}</span>
               </button>
-              <span className="hidden rounded-full bg-[#E8F8F5] px-3 py-2 text-[10px] font-extrabold text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB] sm:inline-flex">{t.localPreview}</span>
+              <span className="hidden rounded-full bg-[#E8F8F5] px-3 py-2 text-[10px] font-extrabold text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB] sm:inline-flex">{apiConnectionStatus === 'connected' ? 'API connected' : t.localPreview}</span>
             </div>
           </header>
 
@@ -894,7 +1004,7 @@ export const AdminView: React.FC = () => {
               <div className="space-y-7">
                 <div className={`flex flex-col justify-between gap-5 sm:flex-row sm:items-end ${directionClass}`}>
                   <div>
-                    <p className="inline-flex items-center gap-2 rounded-full bg-[#E8F8F5] px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]"><span className="h-1.5 w-1.5 rounded-full bg-[#00BFA5]" />{t.localPreview}</p>
+                    <p className="inline-flex items-center gap-2 rounded-full bg-[#E8F8F5] px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]"><span className="h-1.5 w-1.5 rounded-full bg-[#00BFA5]" />{apiConnectionStatus === 'connected' ? 'API connected' : t.localPreview}</p>
                     <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{t.welcome}</h1>
                     <p className="mt-2 text-sm text-slate-500 dark:text-slate-300">{t.summary}</p>
                   </div>
@@ -905,9 +1015,9 @@ export const AdminView: React.FC = () => {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   {[
-                    { label: t.pages, value: String(pageIds.length).padStart(2, '0'), note: t.localPreview, icon: <FileText size={19} />, color: 'bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' },
-                    { label: t.assets, value: String(SITE_IMAGE_ASSETS.length).padStart(2, '0'), note: t.siteImages, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
-                    { label: t.edits, value: String(pendingPageIds.size).padStart(2, '0'), note: t.content, icon: <FileText size={19} />, color: 'bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300' },
+                    { label: t.pages, value: String(dashboardSummary?.publishedPages ?? apiPages.filter((page) => page.is_published).length).padStart(2, '0'), note: t.localPreview, icon: <FileText size={19} />, color: 'bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' },
+                    { label: t.assets, value: String(dashboardSummary?.mediaItems ?? uploadedImages.length).padStart(2, '0'), note: t.siteImages, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
+                    { label: t.edits, value: String(dashboardSummary?.pendingChanges ?? pendingPageIds.size).padStart(2, '0'), note: t.content, icon: <FileText size={19} />, color: 'bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300' },
                   ].map((stat) => (
                     <div key={stat.label} className="rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A]">
                       <div className="flex items-center justify-between"><span className={`grid h-10 w-10 place-items-center rounded-xl ${stat.color}`}>{stat.icon}</span><span className="text-[10px] font-bold text-slate-400">{stat.note}</span></div>
@@ -919,8 +1029,8 @@ export const AdminView: React.FC = () => {
 
                 <div className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
                   <section className={`rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A] sm:p-6 ${directionClass}`}>
-                    <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300"><Globe2 size={18} /></span><div><h2 className="text-base font-black">{t.apiStatus}</h2><p className="mt-1 text-xs text-slate-400">{t.apiOffline}</p></div></div>
-                    <p className="mt-4 text-xs leading-6 text-slate-500 dark:text-slate-300">{t.apiNotice}</p>
+                    <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300"><Globe2 size={18} /></span><div><h2 className="text-base font-black">{t.apiStatus}</h2><p className="mt-1 text-xs text-slate-400">{apiConnectionStatus === 'connected' ? 'API connected' : t.apiOffline}</p></div></div>
+                    <p className="mt-4 text-xs leading-6 text-slate-500 dark:text-slate-300">{apiConnectionStatus === 'connected' ? 'Website data is connected to Laravel and saved on the server.' : t.apiNotice}</p>
                     <button onClick={() => openSection('settings')} className="mt-4 text-xs font-extrabold text-[#008F7D] hover:text-[#00BFA5]">{t.settings}<ArrowUpRight className="ms-1 inline" size={14} /></button>
                   </section>
                   <section className="rounded-2xl bg-[#0B1F3A] p-5 text-white dark:bg-[#102B4D] sm:p-6">
@@ -933,11 +1043,11 @@ export const AdminView: React.FC = () => {
                   </section>
                 </div>
 
-                <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs leading-5 text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/5 dark:text-amber-100 sm:flex-row sm:items-center">
+                {apiConnectionStatus !== 'connected' && <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs leading-5 text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/5 dark:text-amber-100 sm:flex-row sm:items-center">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
                   <p>{t.apiNotice}</p>
                   <button onClick={() => openSection('settings')} className="font-extrabold underline underline-offset-2 sm:ms-auto">{t.settings}</button>
-                </div>
+                </div>}
               </div>
             )}
 
@@ -1017,7 +1127,7 @@ export const AdminView: React.FC = () => {
                       <input type="search" value={mediaSearch} onChange={(event) => setMediaSearch(event.target.value)} placeholder={t.searchMedia} className={`w-full rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs outline-none transition focus:border-[#00BFA5] focus:ring-4 focus:ring-[#00BFA5]/10 dark:border-white/10 dark:bg-[#102B4D] ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'}`} />
                     </label>
                   </div>
-                  <div className="flex items-center gap-2 text-[10px] font-semibold text-slate-400"><span className="h-2 w-2 rounded-full bg-[#00BFA5]" />{t.apiOffline}</div>
+                  <div className="flex items-center gap-2 text-[10px] font-semibold text-slate-400"><span className="h-2 w-2 rounded-full bg-[#00BFA5]" />{apiConnectionStatus === 'connected' ? 'API connected' : t.apiOffline}</div>
                 </div>
                 {feedback && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-xs font-bold text-red-700 dark:bg-red-400/10 dark:text-red-200">{feedback}</p>}
                 {filteredMedia.length === 0 ? (
@@ -1087,7 +1197,7 @@ export const AdminView: React.FC = () => {
                     );
                   })}
                 </div>
-                <p className="rounded-xl bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">{t.imageStorageNotice}</p>
+                <p className="rounded-xl bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">{isDevelopmentPreview ? t.imageStorageNotice : 'Site image replacements are stored on the server and shared with website visitors.'}</p>
               </div>
             )}
 
@@ -1126,7 +1236,7 @@ export const AdminView: React.FC = () => {
                 ) : (
                   <div className="space-y-3">
                     {filteredTranslationEntries.map((entry) => {
-                      const hasOverride = translationOverrides[adminLanguage]?.[entry.path] !== undefined;
+                      const hasOverride = translationOverrides[adminLanguage]?.[entry.path] !== undefined || serverTranslationOverrides[entry.path] !== undefined;
                       return (
                         <div key={entry.path} className="rounded-2xl border border-[#E7ECF2] bg-white p-4 dark:border-white/10 dark:bg-[#0B1F3A]">
                           <span className={`mb-2 flex items-center justify-between gap-3 text-[10px] font-extrabold text-slate-500 ${directionClass}`}>
@@ -1164,7 +1274,7 @@ export const AdminView: React.FC = () => {
                 </section>
                 <section className="rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A] sm:p-6">
                   <div className={`flex items-center gap-3 border-b border-slate-100 pb-4 dark:border-white/5 ${directionClass}`}><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300"><Globe2 size={19} /></span><div><h2 className="text-sm font-black">{t.apiStatus}</h2><p className="mt-1 text-[10px] text-slate-400">{t.siteAddress}: hamrahtech.com</p></div></div>
-                  <div className={`mt-5 flex flex-col gap-3 rounded-xl bg-[#F8FAFC] p-4 dark:bg-white/[0.03] sm:flex-row sm:items-center ${directionClass}`}><span className="inline-flex items-center gap-2 text-xs font-extrabold"><span className="h-2 w-2 rounded-full bg-amber-400" />{t.notConfigured}</span><p className="text-[11px] leading-5 text-slate-500 dark:text-slate-300">{t.apiNotice}</p></div>
+                  <div className={`mt-5 flex flex-col gap-3 rounded-xl bg-[#F8FAFC] p-4 dark:bg-white/[0.03] sm:flex-row sm:items-center ${directionClass}`}><span className="inline-flex items-center gap-2 text-xs font-extrabold"><span className={`h-2 w-2 rounded-full ${apiConnectionStatus === 'connected' ? 'bg-emerald-500' : 'bg-amber-400'}`} />{apiConnectionStatus === 'connected' ? 'Connected' : t.notConfigured}</span><p className="text-[11px] leading-5 text-slate-500 dark:text-slate-300">{apiConnectionStatus === 'connected' ? 'Website data is connected to Laravel and saved on the server.' : t.apiNotice}</p></div>
                 </section>
               </div>
             )}

@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Language, translations, TranslationSchema } from '../i18n/translations';
-import { publicApi } from '../API';
+import { publicApi, type AdminPageContent, type AdminPageId } from '../API';
 import {
   applyTranslationOverrides,
   deleteSiteImageOverride,
@@ -29,6 +29,7 @@ interface AppContextType {
   setCurrentPage: (page: PageView) => void;
   t: TranslationSchema;
   translationOverrides: TranslationOverrides;
+  pageOverrides: Partial<Record<AdminPageId, AdminPageContent>>;
   updateTranslation: (language: Language, path: string, value: string | null) => void;
   siteImageOverrides: Record<string, string>;
   replaceSiteImage: (assetId: string, image: File) => Promise<void>;
@@ -99,6 +100,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
   const [siteImageOverrides, setSiteImageOverrides] = useState<Record<string, string>>({});
+  const [pageOverrides, setPageOverrides] = useState<Partial<Record<AdminPageId, AdminPageContent>>>({});
 
   const siteImageUrls = useRef<string[]>([]);
   const isMounted = useRef(false);
@@ -136,8 +138,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const t = useMemo(
     () =>
       applyTranslationOverrides(translations[language], {
-        ...apiTranslationOverrides[language],
         ...translationOverrides[language],
+        ...apiTranslationOverrides[language],
       }),
     [language, apiTranslationOverrides, translationOverrides],
   );
@@ -169,13 +171,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [translationOverrides],
   );
 
-  // Load public translations from the Laravel backend whenever the language changes.
+  // Load public translations and shared site image overrides from Laravel.
   useEffect(() => {
     let cancelled = false;
 
     const loadApiTranslations = async () => {
       try {
-        const response = await publicApi.translations(language);
+        const [response, settings, pages] = await Promise.all([publicApi.translations(language), publicApi.settings(), publicApi.pages()]);
+
+        const serverImages = settings.site_images;
+        if (!cancelled && typeof serverImages === 'object' && serverImages !== null && !Array.isArray(serverImages)) {
+          setSiteImageOverrides(serverImages as Record<string, string>);
+        }
+
+        const pageData: Partial<Record<AdminPageId, AdminPageContent>> = {};
+        pages.forEach((page) => {
+          const pageId = page.slug as AdminPageId;
+          if (!['home', 'about', 'services', 'gallery', 'faqs'].includes(pageId)) return;
+          const metadata = page.metadata ?? {};
+          pageData[pageId] = {
+            id: pageId,
+            title: page.title ?? '',
+            description: page.content ?? '',
+            imageUrl: typeof metadata.imageUrl === 'string' ? metadata.imageUrl : '',
+          };
+        });
+        if (!cancelled) setPageOverrides(pageData);
 
         const overrides = extractApiTranslationOverrides(response, language);
 
@@ -201,6 +222,66 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       cancelled = true;
     };
   }, [language]);
+
+  useEffect(() => {
+    const refreshServerPages = async () => {
+      try {
+        const pages = await publicApi.pages();
+        const pageData: Partial<Record<AdminPageId, AdminPageContent>> = {};
+        pages.forEach((page) => {
+          const pageId = page.slug as AdminPageId;
+          if (!['home', 'about', 'services', 'gallery', 'faqs'].includes(pageId)) return;
+          const metadata = page.metadata ?? {};
+          pageData[pageId] = {
+            id: pageId,
+            title: page.title ?? '',
+            description: page.content ?? '',
+            imageUrl: typeof metadata.imageUrl === 'string' ? metadata.imageUrl : '',
+          };
+        });
+        setPageOverrides(pageData);
+      } catch (error) {
+        console.warn('Unable to refresh public pages from Laravel.', error);
+      }
+    };
+
+    window.addEventListener('hamrah-pages-updated', refreshServerPages);
+    return () => window.removeEventListener('hamrah-pages-updated', refreshServerPages);
+  }, []);
+
+  useEffect(() => {
+    const refreshServerTranslations = async () => {
+      try {
+        const response = await publicApi.translations(language);
+        const overrides = extractApiTranslationOverrides(response, language);
+        setApiTranslationOverrides((previous) => ({ ...previous, [language]: overrides }));
+      } catch (error) {
+        console.warn('Unable to refresh public translations from Laravel.', error);
+      }
+    };
+
+    window.addEventListener('hamrah-translations-updated', refreshServerTranslations);
+    return () => window.removeEventListener('hamrah-translations-updated', refreshServerTranslations);
+  }, [language]);
+
+  useEffect(() => {
+    const refreshServerImages = async () => {
+      try {
+        const settings = await publicApi.settings();
+        const images = settings.site_images;
+        setSiteImageOverrides(
+          typeof images === 'object' && images !== null && !Array.isArray(images)
+            ? images as Record<string, string>
+            : {},
+        );
+      } catch (error) {
+        console.warn('Unable to refresh site image settings from Laravel.', error);
+      }
+    };
+
+    window.addEventListener('hamrah-site-settings-updated', refreshServerImages);
+    return () => window.removeEventListener('hamrah-site-settings-updated', refreshServerImages);
+  }, []);
 
   const reloadSiteImageOverrides = useCallback(async () => {
     const blobs = await readSiteImageOverrides();
@@ -308,13 +389,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     };
 
-    void reloadSiteImageOverrides().catch((error: unknown) => {
-      console.error(
-        'Unable to load site image replacements from browser storage.',
-        error,
-      );
-    });
-
     window.addEventListener('storage', handleTranslationStorage);
 
     return () => {
@@ -339,6 +413,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCurrentPage,
         t,
         translationOverrides,
+        pageOverrides,
         updateTranslation,
         siteImageOverrides,
         replaceSiteImage,
