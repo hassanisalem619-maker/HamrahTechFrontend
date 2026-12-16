@@ -396,6 +396,12 @@ function getObjectData<T>(response: unknown): T {
 
 // Admin API: protected by Laravel Sanctum and admin role middleware.
 export const adminApi = {
+  dashboard: {
+    async summary(): Promise<AdminDashboardSummary> {
+      return getObjectData<AdminDashboardSummary>(await request<unknown>(ADMIN_API.dashboard));
+    },
+  },
+
   pages: {
     async list(): Promise<ApiPage[]> {
       return getList<ApiPage>(
