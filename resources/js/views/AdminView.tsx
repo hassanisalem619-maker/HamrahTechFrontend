@@ -722,6 +722,7 @@ export const AdminView: React.FC = () => {
       const imageMap = readSettingObject(existing?.value);
       imageMap[selectedSiteImageId] = uploaded.url;
       await adminApi.settings.save([{ key: 'site_images', value: imageMap, type: 'json', group: 'media', label: 'Site image overrides', is_public: true }]);
+      window.dispatchEvent(new Event('hamrah-site-settings-updated'));
       setFeedback(t.imageSaved);
     } catch (error) {
       console.error('Unable to replace a site image through Laravel API.', error);
@@ -743,6 +744,7 @@ export const AdminView: React.FC = () => {
         : {};
       delete imageMap[assetId];
       await adminApi.settings.save([{ key: 'site_images', value: imageMap, type: 'json', group: 'media', label: 'Site image overrides', is_public: true }]);
+      window.dispatchEvent(new Event('hamrah-site-settings-updated'));
       setFeedback(t.imageRestored);
     } catch (error) {
       console.error('Unable to restore the original site image.', error);
