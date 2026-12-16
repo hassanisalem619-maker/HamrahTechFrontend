@@ -739,9 +739,7 @@ export const AdminView: React.FC = () => {
     try {
       const currentSettings = await adminApi.settings.list();
       const existing = currentSettings.find((setting) => setting.key === 'site_images');
-      const imageMap = existing && typeof existing.value === 'object' && existing.value !== null
-        ? { ...(existing.value as Record<string, string>) }
-        : {};
+      const imageMap = readSettingObject(existing?.value);
       delete imageMap[assetId];
       await adminApi.settings.save([{ key: 'site_images', value: imageMap, type: 'json', group: 'media', label: 'Site image overrides', is_public: true }]);
       window.dispatchEvent(new Event('hamrah-site-settings-updated'));
@@ -761,7 +759,7 @@ export const AdminView: React.FC = () => {
         locale: adminLanguage,
         group,
         key: keyParts.join('.'),
-        value: value ?? '',
+        value,
       }]);
       updateTranslation(adminLanguage, path, value);
       setFeedback(t.translationSaved);
