@@ -35,8 +35,6 @@ export const ADMIN_API = {
   page: (id: string) => `/admin/pages/${encodeURIComponent(id)}`,
   media: '/admin/media',
   mediaItem: (id: string) => `/admin/media/${encodeURIComponent(id)}`,
-  services: '/admin/services',
-  faqs: '/admin/faqs',
   settings: '/admin/settings',
   translations: '/admin/translations',
 } as const;
@@ -557,6 +555,18 @@ export const publicApi = {
 
   async settings(): Promise<Record<string, unknown>> {
     return getObjectData<Record<string, unknown>>(await request<unknown>('/settings'));
+  },
+
+  async submitContact(data: { name: string; email: string; message: string; newsletter: boolean }): Promise<void> {
+    await request<void>(AUTH_API.csrfCookie, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+
+    await request<unknown>('/contact', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   },
 };
 
