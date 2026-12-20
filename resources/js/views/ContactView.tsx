@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { Footer } from '../components/Footer';
 import { SiteIcon } from '../components/SiteIcon';
+import { publicApi } from '../API';
 
 // Helper for localizing digits based on language
 const formatLocalizedDigits = (text: string, lang: string) => {
@@ -228,6 +229,28 @@ export const ContactView: React.FC = () => {
 
   const [leadForm, setLeadForm] = useState({ fullName: '', email: '', message: '', newsletter: true });
   const [leadSubmitted, setLeadSubmitted] = useState(false);
+  const [leadSubmitting, setLeadSubmitting] = useState(false);
+  const [leadError, setLeadError] = useState('');
+  const [contactEmail, setContactEmail] = useState('hassanisalem619@gmail.com');
+
+  useEffect(() => {
+    let active = true;
+
+    publicApi.settings()
+      .then((settings) => {
+        const email = settings.contact_email;
+        if (active && typeof email === 'string' && email.includes('@')) {
+          setContactEmail(email);
+        }
+      })
+      .catch((error) => {
+        console.warn('Unable to load the public contact email from Laravel.', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const currentMeta = localizedContent[language] || localizedContent.en;
@@ -243,13 +266,29 @@ export const ContactView: React.FC = () => {
     });
   };
 
-  const handleLeadSubmit = (e: React.FormEvent) => {
+  const handleLeadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLeadSubmitted(true);
-    setTimeout(() => {
-      setLeadSubmitted(false);
-      setLeadForm({ fullName: '', email: '', message: '', newsletter: true });
-    }, 4500);
+    setLeadSubmitting(true);
+    setLeadError('');
+
+    try {
+      await publicApi.submitContact({
+        name: leadForm.fullName.trim(),
+        email: leadForm.email.trim(),
+        message: leadForm.message.trim(),
+        newsletter: leadForm.newsletter,
+      });
+
+      setLeadSubmitted(true);
+      setTimeout(() => {
+        setLeadSubmitted(false);
+        setLeadForm({ fullName: '', email: '', message: '', newsletter: true });
+      }, 4500);
+    } catch (error) {
+      setLeadError(error instanceof Error ? error.message : 'Unable to send your message. Please try again.');
+    } finally {
+      setLeadSubmitting(false);
+    }
   };
 
   const currentT = localizedContent[language] || localizedContent.en;
@@ -324,7 +363,7 @@ export const ContactView: React.FC = () => {
                     <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">{currentT.col2Title}</span>
                     <div className="flex flex-col text-lg sm:text-xl font-black text-[#0B1F3A] dark:text-white leading-tight tracking-tight mt-1 gap-1">
                       <span>{currentT.col2Phone}</span>
-                      <span className="text-slate-500 dark:text-slate-400 hover:text-[#00F5D4] text-sm font-semibold transition-colors mt-0.5">{currentT.col2Mail}</span>
+                      <a href={`mailto:${contactEmail}`} className="text-slate-500 dark:text-slate-400 hover:text-[#00F5D4] text-sm font-semibold transition-colors mt-0.5">{currentT.col2Mail.replace(/:.*/, `: ${contactEmail}`)}</a>
                     </div>
                   </div>
                 </div>
@@ -430,11 +469,16 @@ export const ContactView: React.FC = () => {
                       </label>
                     </div>
 
+                    {leadError && (
+                      <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{leadError}</p>
+                    )}
+
                     <button
                       type="submit"
-                      className="w-full py-4 px-6 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] active:scale-[0.98] rounded-full transition-all duration-300 font-extrabold text-sm flex items-center justify-between group cursor-pointer shadow-xl"
+                      disabled={leadSubmitting}
+                      className="w-full py-4 px-6 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] active:scale-[0.98] rounded-full transition-all duration-300 font-extrabold text-sm flex items-center justify-between group cursor-pointer shadow-xl disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                      <span className="font-black uppercase tracking-wider">{currentT.submitNow}</span>
+                      <span className="font-black uppercase tracking-wider">{leadSubmitting ? 'Sending...' : currentT.submitNow}</span>
                       <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 dir-rtl:group-hover:-translate-x-1.5 shadow-md">
                         <SiteIcon name={isRtl ? 'arrow_back' : 'arrow_forward'} className="text-white dark:text-[#0B1F3A] text-sm font-black" />
                       </div>
