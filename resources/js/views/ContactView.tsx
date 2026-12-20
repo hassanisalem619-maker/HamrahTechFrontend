@@ -32,7 +32,7 @@ const localizedContent = {
     col1Val: "12 Valiasr Street, Tehran, Iran",
     col2Title: "24/7 Support",
     col2Phone: "Call: +98 21 8888 8888",
-    col2Mail: "Mail: info@hamrahtech.com",
+    col2Mail: "Mail: hassanisalem619@gmail.com",
     col3Title: "Business Hours",
     col3Val: "Saturday - Wednesday, 9 AM - 5 PM",
 
@@ -100,7 +100,7 @@ const localizedContent = {
     col1Val: "تهران، خیابان ولیعصر، پلاک ۱۲",
     col2Title: "پشتیبانی ۲۴ ساعته",
     col2Phone: "تلفن: +۹۸ ۲۱ ۸۸۸۸ ۸۸۸۸",
-    col2Mail: "ایمیل: info@hamrahtech.com",
+    col2Mail: "ایمیل: hassanisalem619@gmail.com",
     col3Title: "ساعات کاری رسمی",
     col3Val: "شنبه تا چهارشنبه، ۹ صبح تا ۵ عصر",
 
@@ -168,7 +168,7 @@ const localizedContent = {
     col1Val: "تهران، ولیعصر واټ، ۱۲ پلاک",
     col2Title: "۲۴/۷ ملاتړ",
     col2Phone: "تلیفون: +۹۸ ۲۱ ۸۸۸۸ ۸۸۸۸",
-    col2Mail: "ایمیل: info@hamrahtech.com",
+    col2Mail: "ایمیل: hassanisalem619@gmail.com",
     col3Title: "د کار ساعتونه",
     col3Val: "شنبه تر چهارشنبه، ۹ د سهار تر ۵ د ماښام",
 
