@@ -18,9 +18,17 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function hasAdminAccess(user: AuthUser | null): boolean {
-  if (!user?.role) return false;
-  const role = user.role.trim().toLowerCase().replace(/[\s-]+/g, '_');
-  return role === 'admin' || role === 'administrator' || role === 'super_admin';
+  if (!user) return false;
+
+  const assignedRoles = [
+    ...(user.role ? [user.role] : []),
+    ...(Array.isArray(user.roles) ? user.roles : []),
+  ];
+
+  return assignedRoles.some((assignedRole) => {
+    const role = assignedRole.trim().toLowerCase().replace(/[\s-]+/g, '_');
+    return role === 'admin' || role === 'administrator' || role === 'super_admin';
+  });
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -109,7 +117,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       throw error;
     }
-  }, []);
+  }, [isDevelopmentPreview]);
 
   const value = useMemo<AuthContextValue>(() => ({
     user,

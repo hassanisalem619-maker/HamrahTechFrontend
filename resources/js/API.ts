@@ -16,7 +16,8 @@ export class ApiRequestError extends Error {
 }
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? 'http://127.0.0.1:8000/api' : `${window.location.origin}/api`);
 
 const CSRF_COOKIE_URL =
   import.meta.env.VITE_API_CSRF_URL ||
@@ -35,8 +36,6 @@ export const ADMIN_API = {
   page: (id: string) => `/admin/pages/${encodeURIComponent(id)}`,
   media: '/admin/media',
   mediaItem: (id: string) => `/admin/media/${encodeURIComponent(id)}`,
-  services: '/admin/services',
-  faqs: '/admin/faqs',
   settings: '/admin/settings',
   translations: '/admin/translations',
 } as const;
@@ -557,6 +556,18 @@ export const publicApi = {
 
   async settings(): Promise<Record<string, unknown>> {
     return getObjectData<Record<string, unknown>>(await request<unknown>('/settings'));
+  },
+
+  async submitContact(data: { name: string; email: string; message: string; newsletter: boolean }): Promise<void> {
+    await request<void>(AUTH_API.csrfCookie, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+
+    await request<unknown>('/contact', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   },
 };
 
